@@ -1,1 +1,0 @@
-import{t as e}from"./entry-screen-8Mf8IJpe.js";var t=e;export{t as component};

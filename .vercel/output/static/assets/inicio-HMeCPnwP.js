@@ -1,1 +1,0 @@
-import{n as e,t}from"./shell-DGAqyE4p.js";import{u as n}from"./index-C7rN2ZNI.js";import{a as r}from"./modules-pKGORuHd.js";var i=n();function a(){return(0,i.jsx)(e,{children:(0,i.jsx)(t,{children:(0,i.jsx)(r,{})})})}export{a as component};

@@ -1,1 +1,0 @@
-import{c as e}from"./preload-helper-B-k07rsX.js";import{t}from"./entry-screen-8Mf8IJpe.js";import{n}from"./index-BnVq1H5J.js";var r=e();function i(){let{token:e}=n.useSearch();return(0,r.jsx)(t,{resetToken:e??``})}export{i as component};

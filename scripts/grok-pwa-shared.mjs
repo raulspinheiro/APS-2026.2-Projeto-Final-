@@ -1,7 +1,7 @@
 /**
- * Single source of truth for platform head chrome (PWA, extensions.js, OG),
- * shared by the Vite plugin and Nitro middleware. Plain ESM so `node --test`
- * and the Nitro bundler can both consume it.
+ * Fonte única da verdade das tags de head da plataforma (PWA, extensions.js, OG),
+ * compartilhada pelo plugin do Vite e pelo middleware do Nitro. ESM puro para que `node --test`
+ * e o bundler do Nitro possam consumi-la.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -37,7 +37,7 @@ export function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-/** Inverse of escapeHtml. Decode &amp; last so a single pass undoes one encode. */
+/** Inverso de escapeHtml. Decodifique &amp; por último para que uma única passagem desfaça uma codificação. */
 function unescapeHtml(value) {
   return String(value)
     .replaceAll("&lt;", "<")
@@ -47,7 +47,7 @@ function unescapeHtml(value) {
     .replaceAll("&amp;", "&");
 }
 
-/** 6-digit hex for the og.grok.me placeholder, or "" if site.color is missing/invalid. */
+/** Hex de 6 dígitos para o placeholder do og.grok.me, ou "" se site.color estiver ausente/inválido. */
 function placeholderCardColor(site = {}) {
   const raw = String(site.color ?? "").trim();
   const hex = raw.startsWith("#") ? raw.slice(1) : raw;
@@ -55,9 +55,9 @@ function placeholderCardColor(site = {}) {
 }
 
 /**
- * "wild-race.grok.me" → "Wild Race". Only published app hosts encode the
- * display name in the first label. Preview / guest hosts are image origins
- * only — slugifying them produced internal names like "Hds Abc 3000 Xy".
+ * "wild-race.grok.me" → "Wild Race". Só hosts de app publicados codificam o
+ * nome de exibição no primeiro rótulo. Hosts de preview / convidado são só origens
+ * de imagem — transformá-los em slug produziu nomes internos como "Hds Abc 3000 Xy".
  */
 export function appNameFromHost(hostHeader) {
   const host = String(hostHeader ?? "")
@@ -81,7 +81,7 @@ export function appNameFromHost(hostHeader) {
   );
 }
 
-/** True for Vercel system domains. Envoy rewrites origin Host to these; they SSO-protect `/og.jpg`. */
+/** Verdadeiro para domínios de sistema da Vercel. O Envoy reescreve o Host de origem para estes; eles protegem `/og.jpg` com SSO. */
 function isVercelSystemHost(host) {
   return (
     host === "vercel.app" ||
@@ -91,7 +91,7 @@ function isVercelSystemHost(host) {
   );
 }
 
-/** Hostname suitable for absolute og:image URLs. Preview guests (X-Forwarded-Host) are allowed. */
+/** Hostname adequado para URLs absolutas de og:image. Convidados do preview (X-Forwarded-Host) são permitidos. */
 export function publicAppHost(hostHeader) {
   const host = String(hostHeader ?? "")
     .split(",")[0]
@@ -105,10 +105,10 @@ export function publicAppHost(hostHeader) {
 }
 
 /**
- * Published apps always use `VITE_PUBLIC_HOSTNAME` (the grok.me host the
- * deployer injects). Live preview has no such env, so fall back to the
- * request host / X-Forwarded-Host. Never prefer request Host on a published
- * app — Envoy rewrites it to `*.vercel.app`.
+ * Apps publicados sempre usam `VITE_PUBLIC_HOSTNAME` (o host grok.me que o
+ * publicador injeta). O preview ao vivo não tem esse env, então cai para o
+ * host da requisição / X-Forwarded-Host. Nunca prefira o Host da requisição num app
+ * publicado — o Envoy o reescreve para `*.vercel.app`.
  */
 export function resolvePublicHost(hostHeader) {
   return (
@@ -124,7 +124,7 @@ export function isInstallQuery(url) {
   return (install === "1" || install === "true") && platform === "ios";
 }
 
-/** Paths that can carry an app document (vs assets / API / internals). */
+/** Caminhos que podem carregar um documento do app (vs ativos / API / internos). */
 export function isDocumentPath(pathname) {
   const path = String(pathname ?? "");
   return (
@@ -141,7 +141,7 @@ export function acceptsHtml(accept) {
   return value === "" || value.includes("text/html") || value.includes("*/*");
 }
 
-/** The same URL without the install-tutorial params (used as the app link). */
+/** A mesma URL sem os parâmetros do tutorial de instalação (usada como link do app). */
 export function stripInstallParams(url) {
   const [path = "/", query = ""] = String(url ?? "/").split("?", 2);
   const params = new URLSearchParams(query);
@@ -184,8 +184,8 @@ export function renderWebManifest(hostHeader) {
 
 export function grokPwaHeadTags(appName = DEFAULT_APP_NAME) {
   return [
-    // Standalone display comes from the manifest ("display": "standalone");
-    // the legacy *-web-app-capable metas it replaces are deliberately absent.
+    // A exibição standalone vem do manifesto ("display": "standalone");
+    // as metas legadas *-web-app-capable que ela substitui estão ausentes de propósito.
     ["manifest", '<link rel="manifest" href="/__grok/manifest.webmanifest">'],
     ["apple-touch-icon", '<link rel="apple-touch-icon" href="/__grok/icon-180.png">'],
     [
@@ -232,7 +232,7 @@ export function grokXCreatorHeadTags(creator = readXCreator(), creatorId = readX
   ];
 }
 
-/** Platform "Created with Grok" banner — injected into every HTML document. */
+/** Faixa da plataforma "Criado com o Grok" — injetada em todo documento HTML. */
 export function grokExtensionsHeadTags(projectId = readGrokProjectId()) {
   const id = escapeHtml(projectId);
   const tags = [];
@@ -258,7 +258,7 @@ export function readOgSite(cwd = process.cwd()) {
   }
 }
 
-/** Public path of an on-disk share card, or "" if neither file exists. */
+/** Caminho público de um cartão de compartilhamento em disco, ou "" se nenhum dos arquivos existir. */
 export function ogCardPublicPath(cwd = process.cwd()) {
   if (existsSync(join(cwd, "public/og.jpg"))) return "/og.jpg";
   if (existsSync(join(cwd, "public/og.png"))) return "/og.png";
@@ -267,11 +267,11 @@ export function ogCardPublicPath(cwd = process.cwd()) {
 
 function detectCustomOgCard(cwd = process.cwd(), site = {}) {
   if (ogCardPublicPath(cwd)) return true;
-  // Vercel runtime has no public/: trust a bake that already saw the file.
+  // O runtime da Vercel não tem public/: confie numa gravação que já viu o arquivo.
   return siteHasCustomCard(site) || Boolean(String(site.image ?? "").trim());
 }
 
-/** Snapshot for Vite/Nitro to bake into the server bundle (Vercel has no workspace FS). */
+/** Instantâneo para o Vite/Nitro gravar no bundle do servidor (a Vercel não tem o FS da área de trabalho). */
 export function snapshotOgIdentity(cwd = process.cwd()) {
   const site = { ...readOgSite(cwd) };
   const disk = ogCardPublicPath(cwd);
@@ -279,7 +279,7 @@ export function snapshotOgIdentity(cwd = process.cwd()) {
     site.card = "custom";
     site.image = disk;
   } else {
-    // site.json `card=custom` without a file must not bake a 404 /og.jpg URL.
+    // site.json `card=custom` sem arquivo não pode gravar uma URL /og.jpg que dá 404.
     if (siteHasCustomCard(site)) delete site.card;
     if (site.image) delete site.image;
   }
@@ -324,15 +324,15 @@ export function siteHasCustomCard(site = {}) {
 }
 
 /**
- * Preview: public/og.jpg|png on disk.
- * Vercel: the bake (`card=custom` / `image`) because the function cannot stat public/.
- * Otherwise empty — caller emits the og.grok.me placeholder.
+ * Preview: public/og.jpg|png em disco.
+ * Vercel: a gravação (`card=custom` / `image`) porque a função não consegue consultar public/.
+ * Caso contrário, vazio — quem chama emite o placeholder do og.grok.me.
  */
 export function resolveOgCardAsset(site = {}, cwd = process.cwd()) {
   return ogCardPublicPath(cwd) || (detectCustomOgCard(cwd, site) ? String(site.image ?? "").trim() || "/og.jpg" : "");
 }
 
-/** Stamp `card=custom` when public/og.jpg or public/og.png is on disk. */
+/** Marca `card=custom` quando public/og.jpg ou public/og.png está em disco. */
 function applyCustomCardFromFs(site, cwd) {
   const disk = ogCardPublicPath(cwd);
   if (!disk) return site;
@@ -415,10 +415,10 @@ function insertBeforeHeadClose(html, snippet) {
 
 export function normalizeHeadContext(ctx = {}) {
   const cwd = ctx.cwd ?? process.cwd();
-  // Middleware passes a baked `site`. Still consult the workspace so a
-  // public/og.jpg generated after that snapshot (or missed by a wrong cwd)
-  // wins over the og.grok.me placeholder. Vercel has no public/ to read, so
-  // a correct bake is unchanged.
+  // O middleware passa um `site` já gravado. Ainda consulte a área de trabalho para que um
+  // public/og.jpg gerado depois desse instantâneo (ou perdido por um cwd errado)
+  // vença o placeholder do og.grok.me. A Vercel não tem public/ para ler, então
+  // uma gravação correta permanece inalterada.
   const site = applyCustomCardFromFs(
     ctx.site !== undefined ? ctx.site : snapshotOgIdentity(cwd).site,
     cwd,
@@ -492,9 +492,9 @@ function findHeadClose(buf) {
 }
 
 /**
- * Streaming head injector: buffers only until `</head>` (ASCII marker; never
- * appears inside a UTF-8 continuation byte), overwrites share-card metas,
- * then passes later chunks through so streaming SSR keeps streaming.
+ * Injetor de head em streaming: só acumula até `</head>` (marcador ASCII; nunca
+ * aparece dentro de um byte de continuação UTF-8), sobrescreve as metas do cartão de
+ * compartilhamento e depois deixa os pedaços seguintes passarem para o SSR em streaming continuar.
  */
 export function createHeadInjector(ctx = {}) {
   const normalized = normalizeHeadContext(ctx);
@@ -515,7 +515,7 @@ export function createHeadInjector(ctx = {}) {
     });
 
   return {
-    /** @param {Uint8Array | string} chunk @returns {Buffer[]} chunks ready to emit */
+    /** @param {Uint8Array | string} chunk @returns {Buffer[]} pedaços prontos para emitir */
     push(chunk) {
       const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
       if (done) return [buf];
@@ -529,7 +529,7 @@ export function createHeadInjector(ctx = {}) {
       const head = apply(joined.subarray(0, at + closeLen).toString("utf8"));
       return [Buffer.concat([Buffer.from(head, "utf8"), joined.subarray(at + closeLen)])];
     },
-    /** @returns {Buffer[]} whatever is still buffered (no `</head>` seen) */
+    /** @returns {Buffer[]} o que ainda está no buffer (nenhum `</head>` visto) */
     flush() {
       if (done || pending.length === 0) return [];
       const rest = Buffer.concat(pending);

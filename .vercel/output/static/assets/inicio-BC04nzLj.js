@@ -1,1 +1,0 @@
-import{c as e}from"./preload-helper-B-k07rsX.js";import{n as t,t as n}from"./shell-gWJs3thN.js";import{a as r}from"./modules-CPD-rb51.js";var i=e();function a(){return(0,i.jsx)(t,{children:(0,i.jsx)(n,{children:(0,i.jsx)(r,{})})})}export{a as component};

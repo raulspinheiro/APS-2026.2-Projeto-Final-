@@ -1,8 +1,8 @@
 /**
- * Dev/preview (Vite) half of the platform PWA chrome: serves the ?install=1
- * tutorial and the per-app manifest, and injects missing PWA head tags into
- * app documents. The deployed-app half lives in server/middleware/grok-pwa.ts;
- * both share scripts/grok-pwa-shared.mjs.
+ * Metade de desenvolvimento/preview (Vite) da moldura PWA da plataforma: serve o tutorial
+ * ?install=1 e o manifesto por app, e injeta tags de head PWA que faltam nos
+ * documentos do app. A metade do app publicado vive em server/middleware/grok-pwa.ts;
+ * ambas compartilham scripts/grok-pwa-shared.mjs.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -78,11 +78,11 @@ function serveGrokPwa(middlewares) {
 }
 
 /**
- * Wrap res.write/res.end on app-document requests to inject missing PWA head
- * tags at the `</head>` boundary as chunks stream through (no full-document
- * buffering, so streaming SSR keeps its early flush). Skips anything already
- * content-encoded: under `vite preview` the compression middleware can hand
- * this wrapper gzipped bytes, which must pass through untouched.
+ * Envolve res.write/res.end em requisições de documento do app para injetar tags de head PWA
+ * que faltam no limite de `</head>` conforme os pedaços passam (sem acumular o
+ * documento inteiro, então o SSR em streaming mantém o flush cedo). Pula o que já está
+ * com content-encoding: sob `vite preview` o middleware de compressão pode entregar
+ * a este invólucro bytes gzip, que precisam passar intocados.
  */
 function wrapHtmlResponses(middlewares, cwd) {
   middlewares.use((req, res, next) => {
@@ -106,15 +106,15 @@ function wrapHtmlResponses(middlewares, cwd) {
       host,
       cwd,
     });
-    let mode = null; // null = undecided, "inject" | "passthrough"
+    let mode = null; // null = indeciso, "inject" | "passthrough"
 
     const decideMode = () => {
       if (mode) return mode;
       const isHtml = String(res.getHeader("content-type") ?? "").includes("text/html");
       const encoded = Boolean(res.getHeader("content-encoding"));
       mode = isHtml && !encoded ? "inject" : "passthrough";
-      // Streaming SSR flushes headers before the first body chunk, so the
-      // header may no longer be removable — chunked responses don't carry one.
+      // O SSR em streaming descarrega os cabeçalhos antes do primeiro pedaço do corpo, então o
+      // cabeçalho pode já não ser removível — respostas em pedaços não carregam um.
       if (mode === "inject" && !res.headersSent) res.removeHeader("content-length");
       return mode;
     };
@@ -172,16 +172,16 @@ export function grokPwaPlugin() {
       });
     },
     configureServer(server) {
-      // Registered directly (not in a returned post-hook) so both run BEFORE
-      // TanStack Start's SSR middleware, like the auth-popup plugin.
+      // Registrados direto (não num post-hook devolvido) para que ambos rodem ANTES
+      // do middleware de SSR do TanStack Start, como o plugin auth-popup.
       serveGrokPwa(server.middlewares);
       wrapHtmlResponses(server.middlewares, root);
     },
     configurePreviewServer(server) {
       serveGrokPwa(server.middlewares);
-      // Post-hook: preview registers compression between the direct hooks and
-      // the post-hooks, and the injector must wrap AFTER compression so it
-      // sees plaintext HTML (compression then compresses the injected output).
+      // Post-hook: o preview registra a compressão entre os hooks diretos e
+      // os post-hooks, e o injetor precisa envolver DEPOIS da compressão para
+      // ver HTML em texto puro (a compressão então comprime a saída injetada).
       return () => {
         wrapHtmlResponses(server.middlewares, root);
       };

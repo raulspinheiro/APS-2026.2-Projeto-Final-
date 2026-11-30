@@ -1,26 +1,6 @@
 # F-PluvIA Metropolitan: interface web
 
-[![Institution](https://img.shields.io/badge/IFCE-Campus%20Maracana%C3%BA-006633?style=flat-square)](https://ifce.edu.br/maracanau)
-[![Site](https://img.shields.io/badge/Site-fpluvia--rmf.duckdns.org-0E6BA8?style=flat-square&logo=googlechrome&logoColor=white)](https://fpluvia-rmf.duckdns.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-19%20%7C%20TanStack%20Start%20%7C%20SSR-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://tanstack.com/start)
-[![Node.js](https://img.shields.io/badge/Node.js-22%20%7C%20Nitro%20%7C%20Vite%208-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Autenticação](https://img.shields.io/badge/Autentica%C3%A7%C3%A3o-Better%20Auth%20%7C%20Google%20OAuth-4285F4?style=flat-square&logo=google&logoColor=white)](src/lib/auth/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20tabelas%20%7C%2010%20migra%C3%A7%C3%B5es-4169E1?style=flat-square&logo=postgresql&logoColor=white)](migrations/)
-[![WebRTC](https://img.shields.io/badge/WebRTC-Sala%20P2P%20h%C3%ADbrida-333333?style=flat-square&logo=webrtc&logoColor=white)](src/lib/multiplayer/)
-[![Oracle Cloud](https://img.shields.io/badge/Oracle%20Cloud-Always%20Free%20%7C%20Ubuntu%2026.04-F80000?style=flat-square&logo=oracle&logoColor=white)](#infraestrutura-de-produção)
-[![HTTPS](https://img.shields.io/badge/HTTPS-Caddy%20%7C%20Let%27s%20Encrypt-1F88C0?style=flat-square&logo=caddy&logoColor=white)](deploy/)
-[![Dados](https://img.shields.io/badge/Dados-NASA%20GPM%20IMERG%20v7-0B3D91?style=flat-square)](https://gpm.nasa.gov/data/imerg)
-[![Proveniência](https://img.shields.io/badge/Proveni%C3%AAncia-SHA--256-555555?style=flat-square)](SHA256SUMS.txt)
-
-Versão 5.7, de 30/11/2026. Publicada em https://fpluvia-rmf.duckdns.org e entregue no trabalho final de APS 2026.2 (IFCE, campus Maracanaú).
-
-> **Trabalho Final da disciplina de Análise e Projetos de Sistemas — APS 2026.2**, no formato interface web para interação, demonstração e visualização dos produtos que foram resultantes do artigo científico de TCC em Bacharelado em Ciência da Computação (2026.2) de mesma autoria.
->
-> **Instituto Federal de Educação, Ciência e Tecnologia do Ceará (IFCE) — Campus Maracanaú**
->
-> **Autor/Discente:** Raul Santiago Pinheiro ([Lattes](https://lattes.cnpq.br/8378024959016497)) · **Professor/Docente:** Carlos Henrique Leitão ([Lattes](https://busca-cv-lattes.cnpq.br/curriculo/5390330770526314))
+Versão 5.7, de 30/11/2026. Publicada em https://fpluvia-rmf.duckdns.org e entregue no trabalho final de APS 2026.2 (IFCE, campus Maracanaú). Cada pasta tem um `README.md` com o que há nela.
 
 ## O que é
 
@@ -104,4 +84,5 @@ Detalhes de cada versão em `ALTERACOES_v5.md` e `ALTERACOES_v4.md`.
 
 - Sala P2P sem servidor TURN: em redes muito restritivas a conexão direta pode falhar.
 - A sinalização da sala guarda os pares em memória, o que serve para um servidor só.
-- Verificação de logomarca do Google: domínio já verificado, reenvio pendente na Central de verificação.
+- O código do intermediário de login do Grok, do "portão" dos apps publicados, da ponte da prévia e da página PWA continua no projeto, parado.
+- Verificação de marca do Google: domínio já verificado, reenvio pendente na Central de verificação.
