@@ -17,8 +17,10 @@ Versão 5.7, de 30/11/2026. Publicada em https://fpluvia-rmf.duckdns.org e entre
 [![Proveniência](https://img.shields.io/badge/Proveni%C3%AAncia-SHA--256-555555?style=flat-square)](SHA256SUMS.txt)
 
 > **Trabalho de Final da disciplina de Análise e Projetos de Sistemas - APS IFCE Maracanaú, uma interface web complementar ao Trabalho de Conclusão de Curso (TCC) de Graduação em Ciência da Computação de mesmo autoria**, no formato de artigo científico — Bacharelado em Ciência da Computação (2026.2)
+> 
 > **Instituto Federal de Educação, Ciência e Tecnologia do Ceará (IFCE) — Campus Maracanaú**
-> **Autor/Discente:** Raul Santiago Pinheiro ([Lattes](https://lattes.cnpq.br/8378024959016497)) · **Professor/Docente:** Carlos Henrique Leitão Cavalcante ([Lattes](https://busca-cv-lattes.cnpq.br/curriculo/5390330770526314))
+> 
+> **Autor/Discente:** Raul Santiago Pinheiro ([Lattes](https://lattes.cnpq.br/8378024959016497)) . **Professor/Docente:** Carlos Henrique Leitão Cavalcante ([Lattes](https://busca-cv-lattes.cnpq.br/curriculo/5390330770526314))
 
 ## O que é
 
