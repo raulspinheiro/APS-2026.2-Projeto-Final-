@@ -1,27 +1,33 @@
 /**
- * The upstream identity providers this app offers for sign-in (via the broker).
+ * Os provedores de identidade externos que o app oferece no login, pelo
+ * intermediário de login da plataforma de origem.
  *
- * Source of truth for BOTH the server (`server.ts`, one `genericOAuth` provider
- * per entry) and the client (`client.ts` / sign-in buttons). Kept in its own
- * dependency-free module so the client can import it without pulling the
- * server-only Better Auth instance (and `pg`) into the browser bundle.
+ * Fonte única tanto para o servidor (`server.ts`, um provedor `genericOAuth` por
+ * item) quanto para o navegador (`client.ts` e os botões de login). Fica num módulo
+ * próprio, sem dependências, para o navegador poder importá-lo sem levar para o
+ * pacote do navegador a instância do Better Auth, que é só do servidor (nem o `pg`).
  *
- * Each app federates to the shared **auth broker** (`GROK_AUTH_ISSUER`), which
- * holds the real Google/X secrets. The app never sees them — it only knows its
- * own per-app client id/secret and which upstream to ask the broker for (`idp`).
+ * Cada app se federa ao **intermediário de login** compartilhado
+ * (`GROK_AUTH_ISSUER`), que guarda os segredos reais do Google e do X. O app nunca
+ * os vê: só conhece o próprio id e segredo de cliente e qual provedor pedir ao
+ * intermediário (`idp`).
  *
- * To add an upstream (e.g. GitHub) once the broker supports it: add one entry
- * here (`{ providerId: "grok-github", idp: "github", label: "GitHub" }`). The
- * `providerId` is this app's local id and the OAuth callback path segment
- * (`/api/auth/oauth2/callback/<providerId>`); `idp` is the hint the broker reads
- * to pick the upstream (Better Auth's id for X is still `twitter`).
+ * Para acrescentar um provedor (por exemplo, GitHub), quando o intermediário
+ * aceitar: um item a mais aqui
+ * (`{ providerId: "grok-github", idp: "github", label: "GitHub" }`). O `providerId`
+ * é o id local do app e o trecho do caminho de retorno do OAuth
+ * (`/api/auth/oauth2/callback/<providerId>`); o `idp` é a dica que o intermediário
+ * lê para escolher o provedor (no Better Auth, o id do X ainda é `twitter`).
+ *
+ * No F-PluvIA, esta lista só vale dentro da prévia da plataforma de origem; o botão do
+ * Google usa o cliente OAuth próprio (`signInGoogleDireto`, em `client.ts`).
  */
 export type GrokProvider = {
-  /** This app's local provider id; also the callback path segment. */
+  /** Id local do provedor neste app; também é o trecho do caminho de retorno. */
   providerId: string;
-  /** Upstream hint the broker forwards to (Better Auth social id). */
+  /** Dica do provedor que o intermediário repassa (id social do Better Auth). */
   idp: string;
-  /** Human label for the sign-in button. */
+  /** Texto do botão de login. */
   label: string;
 };
 

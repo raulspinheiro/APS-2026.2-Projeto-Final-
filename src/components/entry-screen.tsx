@@ -87,7 +87,7 @@ function LoginScreen({
   const [pending, setPending] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
-  // Na plataforma Grok, o Google passa pelo intermediário do Grok. Fora dela (VS Code, Oracle Cloud), passa pelo
+  // Na plataforma de origem, o Google passava pelo intermediário de login dela. Fora dela (VS Code, Oracle Cloud), passa pelo
   // cliente OAuth do próprio projeto quando VITE_GOOGLE_LOGIN=true; e-mail e senha funcionam nos dois casos.
   const [naGrok, setNaGrok] = useState(false);
   useEffect(() => {

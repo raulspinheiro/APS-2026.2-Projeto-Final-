@@ -1,12 +1,13 @@
 /**
- * Guest side of the grok-web ↔ sandbox preview postMessage bridge.
+ * Lado "convidado" da ponte postMessage entre o site e a prévia da plataforma de origem.
  *
- * Activates only when this page is framed by an allowlisted Grok embedder.
- * Top-level runs (download/export, local `npm run dev`, deployed sites) noop.
+ * Só é ativada quando esta página está dentro de um iframe de um site autorizado
+ * da plataforma de origem. Rodando em primeiro nível (download ou exportação, `npm run dev`
+ * local, sites publicados), não faz nada.
  */
 
 import { z } from "zod";
-// Antes vinha de ./app-data/types (conectores do Grok, removidos na v5.4).
+// Antes vinha de ./app-data/types (conectores da plataforma de origem, removidos na v5.4).
 const CONNECTOR_TOKEN_READY_EVENT = "grok:connector-token-ready";
 import { resolveParentEmbedderOrigin } from "./preview-embedder-origin";
 
@@ -44,9 +45,9 @@ const ConnectorTokenReadySchema = EnvelopeSchema.extend({
 });
 
 export type PreviewHostBridgeOptions = {
-  /** Prefer the app router when available; falls back to history.pushState. */
+  /** Prefere o roteador do app quando disponível; senão, usa history.pushState. */
   navigate?: (path: string) => void;
-  /** Best-effort registered paths for host autosuggest (may be empty). */
+  /** Caminhos registrados, na medida do possível, para as sugestões do host (pode vir vazio). */
   getRoutePaths?: () => string[];
 };
 
@@ -63,9 +64,9 @@ export function isSafeBridgePath(path: string): boolean {
 }
 
 /**
- * Origin of the Grok embedder framing this page, or null when the page runs
- * top-level (download/export, local `npm run dev`, deployed sites) or under a
- * non-Grok parent. Client-only; null during SSR.
+ * Origem do site da plataforma de origem que emoldura esta página, ou null quando a página roda em
+ * primeiro nível (download ou exportação, `npm run dev` local, sites publicados) ou
+ * dentro de outro site. Só no navegador; null durante o SSR.
  */
 export function resolveCurrentEmbedderOrigin(): string | null {
   if (typeof window === "undefined") return null;
@@ -82,8 +83,8 @@ export function resolveCurrentEmbedderOrigin(): string | null {
 }
 
 /**
- * Install host↔guest messaging. Returns a dispose function.
- * Noops (returns a no-op dispose) when not embedded under a Grok parent.
+ * Instala a troca de mensagens entre o host e o convidado. Devolve uma função de limpeza.
+ * Não faz nada (devolve uma limpeza vazia) quando a página não está embutida na plataforma de origem.
  */
 export function installPreviewHostBridge(
   options: PreviewHostBridgeOptions = {},
@@ -102,10 +103,11 @@ export function installPreviewHostBridge(
     );
   };
 
-  // Floor for chrome Back: only the first install in a fresh history stack is
-  // root. Full document navigations reinstall this bridge on a deep URL; if we
-  // re-stamped that entry as root, Back would no-op while earlier in-preview
-  // history still exists. Preserve an existing tag (bfcache / SPA remount).
+  // Limite do botão Voltar da moldura: só a primeira instalação numa pilha de
+  // histórico nova é a raiz. Navegações de página inteira reinstalam esta ponte num
+  // endereço interno; se marcássemos essa entrada como raiz de novo, o Voltar não
+  // faria nada enquanto ainda existisse histórico anterior dentro da prévia. Mantém
+  // a marca que já existir (bfcache ou remontagem da aplicação).
   try {
     const current = window.history.state;
     const alreadyTagged =
@@ -121,7 +123,7 @@ export function installPreviewHostBridge(
       originalReplaceState(marked, "", window.location.href);
     }
   } catch {
-    // ignore if the document cannot be marked
+    // ignora se o documento não puder ser marcado
   }
 
   const post = (message: object) => {
@@ -181,8 +183,8 @@ export function installPreviewHostBridge(
     });
   };
 
-  // Host re-handshake: it may have (re)mounted after our install-time
-  // announce, or asked before we hydrated. Announce again.
+  // Novo aperto de mão com o host: ele pode ter (re)montado depois do nosso anúncio
+  // inicial, ou perguntado antes de a página carregar. Anuncia de novo.
   const onHello = (data: unknown) => {
     if (!HelloSchema.safeParse(data).success) return;
     announce();
@@ -199,9 +201,9 @@ export function installPreviewHostBridge(
   const onHistory = (data: unknown) => {
     const parsed = HistorySchema.safeParse(data);
     if (!parsed.success) return;
-    // Do not history.go(-1) off the first entry — that leaves the preview.
+    // Não fazer history.go(-1) a partir da primeira entrada: isso sairia da prévia.
     if (parsed.data.delta === -1 && isAtHistoryRoot()) return;
-    // Location sync comes from the popstate listener once history settles.
+    // O endereço se sincroniza pelo ouvinte de popstate quando o histórico assentar.
     window.history.go(parsed.data.delta);
   };
 
@@ -230,12 +232,14 @@ export function installPreviewHostBridge(
     reportLocation();
   };
 
-  // Same-document `#` navigations fire hashchange, not popstate / pushState.
+  // Navegações por `#` no mesmo documento disparam hashchange, não popstate nem
+  // pushState.
   const onHashChange = () => {
     reportLocation();
   };
 
-  // Patch history so in-app SPA navigations sync the host address bar.
+  // Altera o history para as navegações internas do app atualizarem a barra de
+  // endereço do host.
   window.history.pushState = (data, unused, url) => {
     const next =
       data && typeof data === "object"

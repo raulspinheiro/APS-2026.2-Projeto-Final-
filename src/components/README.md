@@ -21,4 +21,4 @@ As telas e os componentes visuais, em React 19 com Tailwind CSS.
 | `db-view.tsx`, `logs-alertas-view.tsx` | Inspeção do banco e logs de alertas (administrador) |
 | `sign-out-corner.tsx` | Botão Sair |
 | `modules.tsx` | Peças visuais compartilhadas entre telas |
-| `preview-host-bridge.tsx` | Ponte com o painel de prévia da plataforma Grok; parado fora dela |
+| `preview-host-bridge.tsx` | Ponte com o painel de prévia da plataforma de origem; parado no site publicado |

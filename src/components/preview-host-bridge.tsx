@@ -1,6 +1,7 @@
 /**
- * Mount once in `__root.tsx` so the Grok preview chrome can drive navigation
- * (and later receive registered routes). Noops when the app is not embedded.
+ * Montar uma única vez em `__root.tsx`, para que a moldura de prévia da plataforma de origem possa
+ * comandar a navegação (e, no futuro, receber as rotas registradas). Não faz nada
+ * quando o app não está embutido nessa prévia.
  */
 
 import { useEffect } from "react";

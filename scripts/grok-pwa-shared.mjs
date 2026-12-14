@@ -47,7 +47,7 @@ function unescapeHtml(value) {
     .replaceAll("&amp;", "&");
 }
 
-/** Hex de 6 dígitos para o placeholder do og.grok.me, ou "" se site.color estiver ausente/inválido. */
+/** Hex de 6 dígitos para a imagem padrão de cartão da plataforma de origem, ou "" se site.color estiver ausente/inválido. */
 function placeholderCardColor(site = {}) {
   const raw = String(site.color ?? "").trim();
   const hex = raw.startsWith("#") ? raw.slice(1) : raw;
@@ -55,7 +55,7 @@ function placeholderCardColor(site = {}) {
 }
 
 /**
- * "wild-race.grok.me" → "Wild Race". Só hosts de app publicados codificam o
+ * "wild-race.<domínio-publicado>" → "Wild Race". Só hosts de app publicados codificam o
  * nome de exibição no primeiro rótulo. Hosts de preview / convidado são só origens
  * de imagem — transformá-los em slug produziu nomes internos como "Hds Abc 3000 Xy".
  */
@@ -105,7 +105,7 @@ export function publicAppHost(hostHeader) {
 }
 
 /**
- * Apps publicados sempre usam `VITE_PUBLIC_HOSTNAME` (o host grok.me que o
+ * Apps publicados sempre usam `VITE_PUBLIC_HOSTNAME` (o host público que o
  * publicador injeta). O preview ao vivo não tem esse env, então cai para o
  * host da requisição / X-Forwarded-Host. Nunca prefira o Host da requisição num app
  * publicado — o Envoy o reescreve para `*.vercel.app`.
@@ -232,7 +232,7 @@ export function grokXCreatorHeadTags(creator = readXCreator(), creatorId = readX
   ];
 }
 
-/** Faixa da plataforma "Criado com o Grok" — injetada em todo documento HTML. */
+/** Faixa de crédito da plataforma de origem, injetada em todo documento HTML. */
 export function grokExtensionsHeadTags(projectId = readGrokProjectId()) {
   const id = escapeHtml(projectId);
   const tags = [];
@@ -326,7 +326,7 @@ export function siteHasCustomCard(site = {}) {
 /**
  * Preview: public/og.jpg|png em disco.
  * Vercel: a gravação (`card=custom` / `image`) porque a função não consegue consultar public/.
- * Caso contrário, vazio — quem chama emite o placeholder do og.grok.me.
+ * Caso contrário, vazio — quem chama emite a imagem padrão de cartão da plataforma de origem.
  */
 export function resolveOgCardAsset(site = {}, cwd = process.cwd()) {
   return ogCardPublicPath(cwd) || (detectCustomOgCard(cwd, site) ? String(site.image ?? "").trim() || "/og.jpg" : "");
@@ -417,7 +417,7 @@ export function normalizeHeadContext(ctx = {}) {
   const cwd = ctx.cwd ?? process.cwd();
   // O middleware passa um `site` já gravado. Ainda consulte a área de trabalho para que um
   // public/og.jpg gerado depois desse instantâneo (ou perdido por um cwd errado)
-  // vença o placeholder do og.grok.me. A Vercel não tem public/ para ler, então
+  // vença a imagem padrão de cartão da plataforma de origem. A Vercel não tem public/ para ler, então
   // uma gravação correta permanece inalterada.
   const site = applyCustomCardFromFs(
     ctx.site !== undefined ? ctx.site : snapshotOgIdentity(cwd).site,

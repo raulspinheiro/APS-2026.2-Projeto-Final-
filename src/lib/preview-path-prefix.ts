@@ -1,10 +1,11 @@
 import type { LocationRewrite } from "@tanstack/react-router";
 
 /**
- * Path-based preview hosts serve the dev server under `/{port_id}/` and strip
- * that prefix before forwarding, so SSR sees `/` while the browser URL keeps the
- * prefix. TanStack Start resets `basepath` on hydration, so a `rewrite` keeps
- * client routing and generated links aligned with the public URL.
+ * Hosts de prévia baseados em caminho servem o servidor de desenvolvimento sob
+ * `/{port_id}/` e tiram esse prefixo antes de repassar o pedido, então o SSR vê `/`
+ * enquanto o endereço no navegador mantém o prefixo. O TanStack Start reinicia o
+ * `basepath` ao carregar a página, então um `rewrite` mantém a navegação no
+ * navegador e os links gerados de acordo com o endereço público.
  */
 const PATH_BASED_PREVIEW_HOSTS = new Set([
   "preview.grok.genai.mil",

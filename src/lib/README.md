@@ -20,4 +20,4 @@ Regras de negócio e código de servidor. Arquivos `*.server.ts` rodam só no se
 | `auth/` | Autenticação (Better Auth); ver `auth/README.md` |
 | `multiplayer/` | Sala de operação P2P (WebRTC); ver `multiplayer/README.md` |
 | `og/` | Dados do cartão de compartilhamento do site |
-| `preview-*.ts` | Ponte com a prévia da plataforma Grok; parados fora dela |
+| `preview-*.ts` | Ponte com a prévia da plataforma de origem; parados no site publicado |

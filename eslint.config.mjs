@@ -5,7 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-/** Flat ESLint config for the TanStack Start app-builder template. */
+/** Configuração do ESLint no formato "flat", vinda do modelo de app do TanStack Start. */
 export default tseslint.config(
   {
     ignores: [
@@ -42,6 +42,6 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "off",
     },
   },
-  // Disable rules that conflict with Prettier formatting.
+  // Desliga as regras que conflitam com a formatação do Prettier.
   prettier,
 );

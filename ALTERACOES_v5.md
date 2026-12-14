@@ -109,11 +109,11 @@ previsões do VQ; a pasta escolhida reproduziu o F1 de Atenção de 2026 (64,8 %
   valores conferidos com o CSV, nenhuma duplicação ao rodar duas vezes e, na variante que recusa o método, migração
   concluída sem erro e sem o VQ. Teste de renderização com e sem o VQ no banco.
 
-## 6. v5.2: login fora da plataforma Grok
+## 6. v5.2: login próprio, fora da plataforma de origem
 
-- **Problema:** o "Entrar com Google" original passa pelo intermediário de login do Grok, que só aceita retornos para endereços do Grok. Fora dele (VS Code e Oracle Cloud) o login não funcionava.
+- **Problema:** o "Entrar com Google" original passa pelo intermediário de login da plataforma de origem, que só aceita retornos para endereços dela. Fora dela (VS Code e Oracle Cloud) o login não funcionava.
 - **E-mail e senha:** `lib/auth/email-password.ts` ligado; formulário Entrar/Criar conta em `components/entry-screen.tsx`.
-- **Google direto:** `lib/auth/server.ts` registra o provedor `google` do Better Auth quando `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` existem; `lib/auth/client.ts` ganhou `signInGoogleDireto()` e a flag `VITE_GOOGLE_LOGIN`. Na plataforma Grok o botão continua usando o intermediário; fora dela, o cliente OAuth do projeto. Retorno: `/api/auth/callback/google`.
+- **Google direto:** `lib/auth/server.ts` registra o provedor `google` do Better Auth quando `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` existem; `lib/auth/client.ts` ganhou `signInGoogleDireto()` e a flag `VITE_GOOGLE_LOGIN`. Na plataforma de origem o botão continua usando o intermediário; fora dela, o cliente OAuth do projeto. Retorno: `/api/auth/callback/google`.
 - **`.env.example`** com todas as variáveis.
 - **Verificado:** `tsc --noEmit` no projeto completo; servidor local gerando o redirecionamento para accounts.google.com com `redirect_uri=http://localhost:8080/api/auth/callback/google`; cadastro por e-mail respondendo com sessão.
 
@@ -124,23 +124,23 @@ previsões do VQ; a pasta escolhida reproduziu o F1 de Atenção de 2026 (64,8 %
 - **`vite.config.ts`:** preset do Nitro configurável por `NITRO_PRESET` (`node-server` na Oracle; `vercel` continua o padrão).
 - **`package.json`:** `npm run dev` lê o `.env` (`node --env-file-if-exists`, Node 22.9 ou mais novo).
 - **`deploy/`:** `instalar.sh` (Node 22, Postgres, Caddy, firewall, swap, .env, systemd), `atualizar.sh`, `fpluvia.service`, `Caddyfile`.
-- **Testes:** `scripts/dominio-fpluvia.test.mjs` atualizado para 7 métodos e 17.024 previsões (com o F-PluvIA-VQ). `npm test`: 195 passam; as 13 falhas são dos testes do modelo da plataforma Grok e já existiam no projeto original.
+- **Testes:** `scripts/dominio-fpluvia.test.mjs` atualizado para 7 métodos e 17.024 previsões (com o F-PluvIA-VQ). `npm test`: 195 passam; as 13 falhas são dos testes herdados do modelo de origem e já existiam no projeto original.
 - **Verificado:** build de produção com `NITRO_PRESET=node-server` e Postgres 16, 10 migrações aplicadas, servidor respondendo, cadastro por e-mail gravado no Postgres e redirecionamento do Google com o endereço de retorno correto.
 
-- **Ajustes depois do primeiro teste no Windows:** `scripts/with-app-env.mjs` passa pelo shell no Windows (o Vite lá é `vite.cmd`; antes dava `spawn vite ENOENT`). O botão "Entrar com Google" volta a aparecer sempre, como na versão do Grok; sem `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` no servidor, o clique mostra um aviso em vez de quebrar. `VITE_GOOGLE_LOGIN=false` só serve para escondê-lo.
+- **Ajustes depois do primeiro teste no Windows:** `scripts/with-app-env.mjs` passa pelo shell no Windows (o Vite lá é `vite.cmd`; antes dava `spawn vite ENOENT`). O botão "Entrar com Google" volta a aparecer sempre, como na versão original; sem `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` no servidor, o clique mostra um aviso em vez de quebrar. `VITE_GOOGLE_LOGIN=false` só serve para escondê-lo.
 
-## 8. v5.4: limpeza do que era exclusivo da plataforma Grok
+## 8. v5.4: limpeza do que era exclusivo da plataforma de origem
 
 Removido (nada no sistema dependia disso):
 
-- `.grok/` (skills e referências do assistente do Grok), `AGENTS.md`, `AGENTS.project.md`, `startup.sh`, `vercel.json`.
-- `src/lib/app-data/` (cliente dos conectores do Grok). A única constante usada fora dela passou para `src/lib/preview-host-bridge.ts`.
-- Scripts do painel do Grok e seus testes: `preview.mjs`, `preview-thumbnail.mjs`, `browser-smoke.mjs`, `browser-smoke-verdict.mjs`, `browser-guard.mjs`, `check-auth-invariant.mjs`, `brand-check.mjs`, `write-atomic.mjs`, `app-env-plugin.mjs` (e o plugin no `vite.config.ts`).
+- `.grok/` (skills e referências do assistente da plataforma de origem), `AGENTS.md`, `AGENTS.project.md`, `startup.sh`, `vercel.json`.
+- `src/lib/app-data/` (cliente dos conectores da plataforma de origem). A única constante usada fora dela passou para `src/lib/preview-host-bridge.ts`.
+- Scripts do painel da plataforma de origem e seus testes: `preview.mjs`, `preview-thumbnail.mjs`, `browser-smoke.mjs`, `browser-smoke-verdict.mjs`, `browser-guard.mjs`, `check-auth-invariant.mjs`, `brand-check.mjs`, `write-atomic.mjs`, `app-env-plugin.mjs` (e o plugin no `vite.config.ts`).
 - `package.json`: saíram `preview:restart`, `preview:stop` e `check:auth`; `npm test` não chama mais os testes de `app-data`.
 
-Mantido de propósito, para não mexer na autenticação antes da entrega: intermediário de login do Grok, "portão" dos apps publicados, ponte da prévia e página PWA. Ficam parados fora do Grok.
+Mantido de propósito, para não mexer na autenticação antes da entrega: intermediário de login, "portão" dos apps publicados, ponte da prévia e página PWA, todos da plataforma de origem. Ficam parados no site publicado.
 
-Verificado: `tsc --noEmit`; `npm test` com 85 aprovados e 12 falhas, todas dos testes do modelo do Grok (PWA e cartões de compartilhamento) que já falhavam antes; build de produção com Postgres 16 e as 10 migrações; servidor respondendo, cadastro por e-mail e botão do Google com o aviso de "não configurado".
+Verificado: `tsc --noEmit`; `npm test` com 85 aprovados e 12 falhas, todas dos testes herdados do modelo de origem (PWA e cartões de compartilhamento) que já falhavam antes; build de produção com Postgres 16 e as 10 migrações; servidor respondendo, cadastro por e-mail e botão do Google com o aviso de "não configurado".
 
 ## 9. v5.5: logomarca
 
@@ -159,4 +159,4 @@ Verificado: `tsc --noEmit`; `npm test` com 85 aprovados e 12 falhas, todas dos t
 
 - `src/lib/domain.ts`: o e-mail do administrador saiu do código e passou a ser lido de `ADMIN_EMAIL` no `.env` do servidor. Sem a variável, ninguém vira administrador automaticamente; perfis já criados mantêm o papel gravado no banco. `.env.example` e `deploy/instalar.sh` ganharam a linha `ADMIN_EMAIL=`.
 - Um `README.md` em cada pasta, e o `README.md` da raiz no lugar do antigo `ARQUIVO.md`.
-- Verificado: `tsc --noEmit`; `npm test` com 85 aprovados e as mesmas 12 falhas dos testes do modelo do Grok; `classifyEmail` dá administrador só para o e-mail de `ADMIN_EMAIL` e comum para e-mail vazio.
+- Verificado: `tsc --noEmit`; `npm test` com 85 aprovados e as mesmas 12 falhas dos testes herdados do modelo de origem; `classifyEmail` dá administrador só para o e-mail de `ADMIN_EMAIL` e comum para e-mail vazio.

@@ -22,13 +22,13 @@ const LOG = "[gate-identity]";
 type GateAccount = Parameters<typeof handleOAuthUserInfo>[1]["account"];
 
 /**
- * Emit the signed session cookie so the browser actually receives it.
+ * Emite o cookie de sessão assinado, para que o navegador de fato o receba.
  *
- * `setSessionCookie` writes into the Better Auth middleware header bag, but on
- * TanStack Start that bag is not always copied onto the final HTTP response
- * (the response can end up with no `Set-Cookie`). Sign the token ourselves and
- * push it through TanStack's `setCookie` + `responseHeaders` so both the
- * framework cookie store and any after-hooks see it.
+ * `setSessionCookie` escreve no conjunto de cabeçalhos do middleware do Better
+ * Auth, mas no TanStack Start esse conjunto nem sempre é copiado para a resposta
+ * HTTP final (a resposta pode sair sem `Set-Cookie`). Por isso assinamos o token
+ * aqui e o enviamos pelo `setCookie` do TanStack e pelos `responseHeaders`, para
+ * que o armazenamento de cookies do framework e os ganchos posteriores o vejam.
  */
 async function emitSessionCookie(
   ctx: Parameters<Parameters<typeof createAuthMiddleware>[0]>[0],
@@ -80,8 +80,8 @@ async function emitSessionCookie(
     console.error(`${LOG} TanStack setCookie failed`, err);
   }
 
-  // Also stash on Better Auth responseHeaders so after-hooks (tanstackStartCookies)
-  // can forward it if they run.
+  // Também guarda nos responseHeaders do Better Auth, para que os ganchos
+  // posteriores (tanstackStartCookies) possam repassá-lo, se rodarem.
   try {
     const responseHeaders = ctx.context.responseHeaders;
     if (responseHeaders) {
@@ -97,11 +97,11 @@ async function emitSessionCookie(
 }
 
 /**
- * Expire the previous user's `session_data` cookie cache after an identity
- * swap. The cache is signed against the old session and outlives it (5-min
- * TTL), so without this `/get-session` keeps serving the replaced user.
- * Mirrors `emitSessionCookie`'s dual-path delivery: TanStack's response
- * cookie store plus Better Auth's `responseHeaders` bag.
+ * Expira o cache `session_data` do usuário anterior depois de uma troca de
+ * identidade. O cache é assinado com a sessão antiga e dura mais que ela (5 min),
+ * então, sem isto, `/get-session` continuaria entregando o usuário substituído.
+ * Usa a mesma entrega dupla de `emitSessionCookie`: o armazenamento de cookies da
+ * resposta do TanStack e os `responseHeaders` do Better Auth.
  */
 async function expireSessionDataCookie(
   ctx: Parameters<Parameters<typeof createAuthMiddleware>[0]>[0],
@@ -136,10 +136,10 @@ async function expireSessionDataCookie(
 }
 
 /**
- * Write or clear the client-readable gate-session marker
- * (`gate-session-marker.ts`), through the same dual-path delivery as
- * `emitSessionCookie`. Not HttpOnly by design: `UserButton` reads it to hide
- * sign-out for gate sessions (signing out would re-materialize instantly).
+ * Grava ou apaga o marcador de sessão do portão, legível pelo navegador
+ * (`gate-session-marker.ts`), com a mesma entrega dupla de `emitSessionCookie`.
+ * Não é HttpOnly de propósito: o `UserButton` o lê para esconder o botão de sair
+ * nas sessões do portão (sair recriaria a sessão na hora).
  */
 async function writeGateMarkerCookie(
   ctx: Parameters<Parameters<typeof createAuthMiddleware>[0]>[0],
@@ -176,10 +176,10 @@ async function writeGateMarkerCookie(
 }
 
 /**
- * Clear a stale marker when a `/get-session` arrives without `x-grok-identity`:
- * the browser is no longer behind a gate viewer (returned anonymously, or the
- * session is a broker one), so sign-out must not stay hidden. Emits the
- * Max-Age=0 clear only when the marker is actually on the request.
+ * Apaga um marcador velho quando um `/get-session` chega sem `x-grok-identity`: o
+ * navegador não está mais atrás de um visitante do portão (voltou anônimo, ou a
+ * sessão é do intermediário), então o botão de sair não pode continuar escondido.
+ * Só emite a limpeza (Max-Age=0) quando o marcador está mesmo no pedido.
  */
 async function clearGateMarkerIfPresent(
   ctx: Parameters<Parameters<typeof createAuthMiddleware>[0]>[0],
@@ -190,7 +190,7 @@ async function clearGateMarkerIfPresent(
   await writeGateMarkerCookie(ctx, true);
 }
 
-/** Drop a cookie from the request `Cookie` header (inverse of `setRequestCookie`). */
+/** Tira um cookie do cabeçalho `Cookie` do pedido (o inverso de `setRequestCookie`). */
 function removeRequestCookie(headers: Headers, name: string): void {
   const cookieHeader = headers.get("cookie");
   if (!cookieHeader) return;
@@ -298,9 +298,9 @@ export function gateIdentitySessions() {
               // Persist session rows + internal newSession state.
               await setSessionCookie(ctx, result.data);
 
-              // Explicitly sign the token and emit Set-Cookie — do NOT rely on
-              // reading it back from ctx.context.responseHeaders (often empty
-              // here, which previously caused a silent signed-out render).
+              // Assina o token e emite o Set-Cookie explicitamente. NÃO dependa de lê-lo de
+              // volta em ctx.context.responseHeaders (muitas vezes vazio aqui, o que antes
+              // causava uma tela de "deslogado" sem erro nenhum).
               const sessionValue = await emitSessionCookie(
                 ctx,
                 sessionCookieName,
@@ -319,8 +319,8 @@ export function gateIdentitySessions() {
               const sessionDataCookie = ctx.context.authCookies.sessionData;
               await expireSessionDataCookie(ctx, sessionDataCookie);
 
-              // Inject the cookie into this request so the rest of /get-session
-              // resolves the newly created session in the same round-trip.
+              // Injeta o cookie neste mesmo pedido, para que o resto do /get-session já
+              // encontre a sessão recém-criada na mesma ida e volta.
               const headers = new Headers(
                 Object.fromEntries(inbound.entries()),
               );

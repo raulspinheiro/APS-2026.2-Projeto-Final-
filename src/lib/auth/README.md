@@ -12,6 +12,6 @@ Autenticação com Better Auth.
 | `isolation.server.ts` | Confere se o pedido vem do próprio site |
 | `use-current-user.ts`, `provider.tsx`, `gates.tsx` | Usuário atual e proteção das páginas no navegador |
 | `pglite-dialect.ts` | Adaptador do Better Auth para o PGlite do desenvolvimento |
-| `providers.ts`, `preview.ts`, `popup.server.ts`, `gate-*.ts`, `sign-in-gate.ts` | Intermediário de login e "portão" da plataforma Grok; parados fora dela |
+| `providers.ts`, `preview.ts`, `popup.server.ts`, `gate-*.ts`, `sign-in-gate.ts` | Intermediário de login e "portão" da plataforma de origem; parados no site publicado |
 
 O papel de cada pessoa não fica aqui: fica na tabela `profiles` e é decidido em `src/lib/profile-api.ts`.

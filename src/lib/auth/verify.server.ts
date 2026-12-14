@@ -3,19 +3,19 @@ import { gateIdentityEnabled } from "./gate-identity.server";
 import { auth, authConfigured } from "./server";
 
 /**
- * Server-side session resolution (server-only).
+ * Conferência da sessão no servidor. Só no servidor.
  *
- * Because this app runs its OWN Better Auth at same-origin `/api/auth/*`, the
- * session cookie is sent with every request to this app — server functions AND
- * SSR loaders included. So we resolve the user straight from the request cookies
- * via `auth.api.getSession` (no client-minted JWT needed). Never trust a
- * client-supplied user id — only the result of this verification.
+ * Como este app roda o PRÓPRIO Better Auth na mesma origem, em `/api/auth/*`, o
+ * cookie de sessão vai junto em todo pedido ao app, inclusive nas funções de
+ * servidor E nos carregamentos do SSR. Então descobrimos o usuário direto pelos
+ * cookies do pedido, com `auth.api.getSession` (sem JWT gerado no navegador). Nunca
+ * confie num id de usuário enviado pelo navegador; só no resultado desta conferência.
  */
 
-/** True when a real database is configured server-side. */
+/** Verdadeiro quando há um banco de dados de verdade configurado no servidor. */
 const databaseConfigured = Boolean(process.env.DATABASE_URL?.trim());
 
-/** Re-export so callers can branch on it without importing `server.ts`. */
+/** Reexportado para quem chama poder decidir com base nele sem importar `server.ts`. */
 export { authConfigured };
 
 if (databaseConfigured && !authConfigured) {
@@ -26,13 +26,13 @@ if (databaseConfigured && !authConfigured) {
   );
 }
 
-/** Dev fallback user id, used only when auth is disabled (VITE_AUTH_ENABLED=false). */
+/** Id do usuário de reserva de desenvolvimento, usado só com a autenticação desligada (VITE_AUTH_ENABLED=false). */
 export const DEV_USER_ID = "dev-user";
 
 /**
- * Thrown by `requireUserId` when the caller has no valid session. Carries
- * `status: 401`; the message is a stable contract — match
- * `err.message === "Unauthorized"` client-side to send the visitor to sign-in.
+ * Lançado por `requireUserId` quando quem chama não tem sessão válida. Leva
+ * `status: 401`; a mensagem é um contrato fixo: no navegador, compare
+ * `err.message === "Unauthorized"` para mandar o visitante ao login.
  */
 export class UnauthorizedError extends Error {
   readonly status = 401;
@@ -45,14 +45,14 @@ export class UnauthorizedError extends Error {
 export type VerifiedUser = { id: string; email: string | null };
 
 /**
- * Resolve the signed-in user from the current request, or `null` when auth isn't
- * configured / nobody is signed in. Safe to call from server functions and SSR
- * loaders.
+ * Descobre o usuário logado a partir do pedido atual, ou devolve `null` quando a
+ * autenticação não está configurada ou ninguém está logado. Pode ser chamado em
+ * funções de servidor e em carregamentos do SSR.
  *
- * `bearerToken` is for the LIVE PREVIEW: the app runs in a partitioned iframe
- * whose cookies don't reach the server, so `authMiddleware` forwards the session
- * as a bearer token, which we present as `Authorization: Bearer …` (the `bearer`
- * plugin resolves it). When deployed no token is passed and the cookie is used.
+ * `bearerToken` serve à PRÉVIA AO VIVO da plataforma de origem: o app roda num iframe particionado,
+ * cujos cookies não chegam ao servidor, então o `authMiddleware` repassa a sessão
+ * como token bearer, que apresentamos como `Authorization: Bearer …` (o plugin
+ * `bearer` o resolve). No site publicado nenhum token é passado e o cookie é usado.
  */
 export async function getSessionUser(
   bearerToken?: string,
@@ -71,15 +71,16 @@ export async function getSessionUser(
 }
 
 /**
- * Resolve the current user id for a server function, or throw when unauthorized.
- * Prefer `authMiddleware` (`./middleware`), which calls this for you.
- * - Auth enabled -> the verified session user id; throws
- *   `UnauthorizedError` when signed out. Works in the sandbox preview too (real
- *   sign-in via the baked preview client).
- * - Auth disabled (`VITE_AUTH_ENABLED=false`) + `DATABASE_URL` set -> throw (fail
- *   closed): one shared dev user on a real database would let every visitor
- *   read/write everyone's rows.
- * - Auth disabled + no database -> the shared dev user id.
+ * Descobre o id do usuário atual para uma função de servidor, ou lança erro quando
+ * não há autorização. Prefira o `authMiddleware` (`./middleware`), que chama esta
+ * função por você.
+ * - Autenticação ligada → o id verificado do usuário da sessão; lança
+ *   `UnauthorizedError` quando está deslogado. Funciona também na prévia da plataforma de origem
+ *   (login real pelo cliente de prévia embutido).
+ * - Autenticação desligada (`VITE_AUTH_ENABLED=false`) e `DATABASE_URL` definido →
+ *   lança erro (por segurança): um único usuário de desenvolvimento num banco de
+ *   verdade deixaria qualquer visitante ler e gravar os dados de todos.
+ * - Autenticação desligada e nenhum banco → o id do usuário de desenvolvimento.
  */
 export async function requireUserId(bearerToken?: string): Promise<string> {
   if (!authConfigured && !gateIdentityEnabled()) {

@@ -148,7 +148,7 @@ test("baked identity does not need a workspace filesystem", () => {
 
 test("a public card file wins over a baked site without card=custom", () => {
   // O middleware de deploy sempre passa um `site` já gravado. Se esse instantâneo perdeu
-  // o arquivo, public/og.jpg ainda precisa vencer o placeholder do og.grok.me.
+  // o arquivo, public/og.jpg ainda precisa vencer a imagem padrão de cartão da plataforma de origem.
   const root = mkdtempSync(join(tmpdir(), "grok-og-card-"));
   mkdirSync(join(root, "public"));
   writeFileSync(join(root, "public/og.jpg"), "x");

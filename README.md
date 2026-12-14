@@ -50,7 +50,7 @@ Sistema de previsão de chuva e alerta de inundações para os 19 municípios da
 | --- | --- |
 | `src/` | Código da interface: `routes/` (páginas e API), `components/` (telas), `lib/` (servidor, autenticação, regras, P2P) |
 | `attachments/` | Protótipos de tela feitos antes da implementação |
-| `artifacts/` | Imagens geradas na plataforma Grok durante o desenvolvimento |
+| `artifacts/` | Imagens geradas durante o desenvolvimento (não usadas pelas telas) |
 | `migrations/` | 10 migrações SQL, aplicadas em ordem pelo `scripts/migrate.mjs` |
 | `public/` | Imagens, logomarca, ícones e o arquivo de verificação do Google |
 | `deploy/` | `instalar.sh`, `atualizar.sh`, `fpluvia.service` e `Caddyfile` para a Oracle Cloud |
@@ -81,9 +81,9 @@ Sistema de previsão de chuva e alerta de inundações para os 19 municípios da
 | Versão | Mudança principal |
 | --- | --- |
 | 5.1 | Previsões do F-PluvIA-VQ (migração 0009) como padrão no mapa, nas previsões e nos alertas |
-| 5.2 | Login fora da plataforma Grok: e-mail e senha e Google direto |
+| 5.2 | Login próprio: e-mail e senha e Google direto |
 | 5.3 | Projeto completo, preset `node-server`, scripts de implantação, papéis só com e-mail confirmado pelo Google |
-| 5.4 | Remoção do que era exclusivo da plataforma Grok; correção do Vite no Windows; imagens das vistas explodidas e do estudo de caso |
+| 5.4 | Remoção do que era exclusivo da plataforma de origem; correção do Vite no Windows; imagens das vistas explodidas e do estudo de caso |
 | 5.5 | Logomarca na interface, ícone da aba e textos sem "Neon" |
 | 5.6 | Páginas públicas de Política de Privacidade e Termos de Serviço; arquivo de verificação do Google |
 | 5.7 | E-mail do administrador lido de `ADMIN_EMAIL`, fora do código; um `README.md` em cada pasta |
@@ -93,7 +93,7 @@ Detalhes de cada versão em `ALTERACOES_v5.md` e `ALTERACOES_v4.md`.
 ## Verificação
 
 - `tsc --noEmit`: sem erros.
-- `npm test`: 85 aprovados; as 12 falhas são dos testes do modelo da plataforma Grok (instalação como app e cartões de compartilhamento) e já falhavam no projeto original.
+- `npm test`: 85 aprovados; as 12 falhas são dos testes herdados do modelo de origem (instalação como app e cartões de compartilhamento) e já falhavam no projeto original.
 - Compilação de produção com Postgres 16: as 10 migrações aplicadas; `/`, `/login`, `/privacidade`, `/termos`, a logomarca e o arquivo de verificação do Google respondendo.
 
 ## Não incluído, de propósito
@@ -102,6 +102,8 @@ Detalhes de cada versão em `ALTERACOES_v5.md` e `ALTERACOES_v4.md`.
 
 ## Limitações conhecidas
 
-- Sala P2P sem servidor TURN: em redes muito restritivas a conexão direta pode falhar.- A sinalização da sala guarda os pares em memória, o que serve para um servidor só.- O código do intermediário de login do Grok, do "portão" dos apps publicados, da ponte da prévia e da página PWA continua no projeto, parad
+- Sala P2P sem servidor TURN: em redes muito restritivas a conexão direta pode falhar.
+- A sinalização da sala guarda os pares em memória, o que serve para um servidor só.
+- O código herdado da plataforma de origem (intermediário de login, "portão" dos apps publicados, ponte da prévia e página PWA) continua no projeto, parado; não é usado no site publicado.
 - Verificação de marca do Google: domínio já verificado, reenvio pendente na Central de verificação.
 

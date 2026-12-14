@@ -1,32 +1,37 @@
 /**
- * Shared LIVE-PREVIEW OAuth client (server-only — NEVER import from the client).
+ * Cliente OAuth compartilhado da PRÉVIA AO VIVO da plataforma de origem. Só no servidor (NUNCA
+ * importe no navegador).
  *
- * The sandbox serves each live preview on a dynamic `https://*.grok-sandbox.com`
- * URL, which can't be pre-registered per app. The broker instead exposes ONE
- * shared "preview" client that accepts any
- * `https://*.grok-sandbox.com/api/auth/oauth2/callback/*`
- * (broker: `app-builder-deployer/auth/src/preview-oauth.ts`). Baking it here lets
- * the live preview do REAL sign-in — no demo/mock users — with no platform
- * injection. When deployed the deployer injects a per-app
- * `GROK_AUTH_*` that overrides these (see `server.ts`).
+ * A plataforma serve cada prévia num endereço dinâmico
+ * `https://*.<domínio-de-prévia>`, que não dá para cadastrar app por app. Por isso o
+ * intermediário de login oferece UM cliente "de prévia" compartilhado, que aceita
+ * qualquer `https://*.<domínio-de-prévia>/api/auth/oauth2/callback/*`
+ * (no intermediário: `app-builder-deployer/auth/src/preview-oauth.ts`). Deixá-lo
+ * fixo aqui permite que a prévia faça login DE VERDADE, sem usuários de
+ * demonstração, sem nada injetado pela plataforma. Num app publicado pela plataforma de origem, a
+ * plataforma injeta um `GROK_AUTH_*` próprio do app, que substitui estes valores
+ * (ver `server.ts`).
  *
- * These MUST equal the broker's `GROK_PREVIEW_CLIENT_ID` /
- * `GROK_PREVIEW_CLIENT_SECRET` (set in the broker's Vercel env; the broker stores
- * only the secret's `base64url(SHA-256)` hash). This is a dedicated, low-privilege
- * client (preview-only, `*.grok-sandbox.com`) — rotate it by regenerating the
- * broker env var and this constant together.
+ * Estes valores PRECISAM ser iguais a `GROK_PREVIEW_CLIENT_ID` e
+ * `GROK_PREVIEW_CLIENT_SECRET` do intermediário (definidos no ambiente dele na
+ * Vercel; ele guarda só o hash `base64url(SHA-256)` do segredo). É um cliente
+ * dedicado e de poucos privilégios (só prévia, só `*.<domínio-de-prévia>`); para
+ * trocá-lo, gere de novo a variável do intermediário e esta constante juntas.
+ *
+ * No F-PluvIA, este arquivo fica parado: o login usa e-mail e senha e
+ * o cliente OAuth próprio do Google (ver `server.ts`).
  */
 export const PREVIEW_CLIENT_ID = "grok_preview";
 export const PREVIEW_CLIENT_SECRET =
   "8bcdb7fc5a33874ad933ca568918d5790388a0795e44c4d1dea691f801b17ec5";
 
-/** The shared auth broker issuer (OIDC discovery lives under it). */
+/** Emissor do intermediário de login compartilhado (a descoberta OIDC fica sob ele). */
 export const GROK_ISSUER_DEFAULT = "https://auth.grok.me";
 
 /**
- * Host patterns whose callbacks the preview client accepts. Better Auth derives
- * the live preview's real origin from the request host and validates it against
- * this list (wildcard-matched), so the OAuth `redirect_uri` becomes the concrete
- * `https://<preview-host>/api/auth/oauth2/callback/...` the broker allows.
+ * Padrões de endereço cujos retornos o cliente de prévia aceita. O Better Auth
+ * descobre a origem real da prévia pelo host do pedido e a confere com esta lista
+ * (com curinga), para que o `redirect_uri` do OAuth vire o endereço concreto
+ * `https://<host-da-prévia>/api/auth/oauth2/callback/...` aceito pelo intermediário.
  */
 export const PREVIEW_ALLOWED_HOSTS = ["*.grok-sandbox.com"] as const;

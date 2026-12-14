@@ -4,18 +4,18 @@ import { runPreSignInSignOut, runSignOut } from "../../../scripts/sign-out-plan.
 import { GROK_PROVIDERS } from "./providers";
 
 /**
- * Better Auth client for this React SPA (browser-side).
+ * Cliente do Better Auth para esta aplicação React (lado do navegador).
  *
- * Talks to this app's OWN Better Auth at same-origin `/api/auth/*`. In the live
- * preview the app is an embedded iframe with PARTITIONED cookies, so after a
- * popup sign-in it can't read the session cookie — it authenticates with a
- * bearer token instead (captured from the popup, see `signIn`). The `onRequest`
- * hook attaches that token when present; when deployed (cookie auth) no token
- * is stored, so nothing changes.
+ * Conversa com o Better Auth PRÓPRIO deste app, na mesma origem, em `/api/auth/*`.
+ * Na prévia ao vivo da plataforma de origem, o app roda num iframe com cookies PARTICIONADOS; por
+ * isso, depois do login pela janela pop-up, ele não consegue ler o cookie de sessão
+ * e se autentica com um token "bearer" (capturado do pop-up, ver `signIn`). O gancho
+ * `onRequest` anexa esse token quando ele existe; no site publicado (autenticação
+ * por cookie) nenhum token é guardado, então nada muda.
  *
- * To sign out call `signOut()` below, NOT `authClient.signOut()`: the raw call
- * leaves the bearer token in place, and `onRequest` keeps re-attaching it, so
- * the visitor stays signed in.
+ * Para sair, chame `signOut()` deste arquivo, NÃO `authClient.signOut()`: a chamada
+ * direta deixa o token bearer guardado, o `onRequest` continua anexando-o e o
+ * visitante continua logado.
  */
 export const authClient = createAuthClient({
   plugins: [genericOAuthClient()],
@@ -29,17 +29,17 @@ export const authClient = createAuthClient({
 });
 
 /**
- * True when sign-in UI should be shown — i.e. whenever `VITE_AUTH_ENABLED` is
- * not `"false"`. The shipped template sets it to `"false"`
- * (`.grok/app-env.json`), which selects the dev user (see `use-current-user`);
- * with the key removed, sign-in is real in preview (baked preview client) and
- * when deployed (injected per-app client).
+ * Verdadeiro quando a interface de login deve aparecer, isto é, sempre que
+ * `VITE_AUTH_ENABLED` não for `"false"`. O modelo original vinha com `"false"`
+ * (em `.grok/app-env.json`), o que liga o usuário de desenvolvimento (ver
+ * `use-current-user`); sem essa chave, o login é real na prévia (cliente de prévia
+ * embutido) e no site publicado.
  */
 export const authEnabled = import.meta.env.VITE_AUTH_ENABLED !== "false";
 
 /**
- * Login com Google direto (cliente OAuth do próprio projeto no Google Auth Platform, fora da plataforma Grok).
- * O botão aparece sempre, como na versão do Grok; só some com VITE_GOOGLE_LOGIN=false. O servidor precisa de
+ * Login com Google direto (cliente OAuth do próprio projeto no Google Auth Platform, fora da plataforma de origem).
+ * O botão aparece sempre, como na versão original; só some com VITE_GOOGLE_LOGIN=false. O servidor precisa de
  * GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET; sem eles, o clique mostra um aviso em vez de quebrar.
  */
 export const googleDiretoHabilitado = import.meta.env.VITE_GOOGLE_LOGIN !== "false";
@@ -63,17 +63,18 @@ export async function signInGoogleDireto(callbackURL = "/"): Promise<void> {
   if (data?.url) window.location.href = data.url;
 }
 
-/** The upstream providers to render sign-in buttons for. */
+/** Os provedores externos que ganham botão de login. */
 export { GROK_PROVIDERS };
 
-// ── Live-preview bearer token ────────────────────────────────────────────────
-// The embedded preview iframe has partitioned cookies, so we keep the session's
-// bearer token in sessionStorage and attach it to every Better Auth request (and
-// to server functions, via `@/lib/auth/middleware`). Empty everywhere except the
-// preview after a popup sign-in, so the cookie path is untouched elsewhere.
+// ── Token bearer da prévia ao vivo ───────────────────────────────────────────
+// O iframe da prévia tem cookies particionados, então guardamos o token bearer
+// da sessão no sessionStorage e o anexamos a cada pedido ao Better Auth (e às
+// funções de servidor, via `@/lib/auth/middleware`). Fica vazio em todo lugar,
+// exceto na prévia depois de um login pelo pop-up; fora dela, o caminho por
+// cookie não é tocado.
 const BEARER_KEY = "grok-auth.bearer-token";
 
-/** The stored preview bearer token, or null. */
+/** O token bearer da prévia guardado, ou null. */
 export function getBearerToken(): string | null {
   if (typeof window === "undefined") return null;
   try {
@@ -94,9 +95,10 @@ function setBearerToken(token: string | null): void {
 }
 
 /**
- * The sandbox live preview runs this app inside an iframe on a `*.grok-sandbox.com`
- * host, where a full-page redirect to the broker can't work — so sign-in uses a
- * popup there and a normal redirect everywhere else.
+ * A prévia ao vivo roda este app dentro de um iframe num endereço
+ * `*.<domínio-de-prévia>`, onde redirecionar a página inteira para o intermediário de
+ * login não funciona. Por isso, lá o login usa um pop-up; em todo o resto, um
+ * redirecionamento normal.
  */
 function inLivePreview(): boolean {
   return (
@@ -105,22 +107,24 @@ function inLivePreview(): boolean {
   );
 }
 
-/** Message the popup posts back to the opener once sign-in completes. */
+/** Mensagem que o pop-up envia de volta à janela que o abriu quando o login termina. */
 type PopupMessage = { source: "grok-auth-popup"; token: string | null; error?: string };
 
 /**
- * Start sign-in with one upstream provider (`providerId` from `GROK_PROVIDERS`),
- * federating through the Grok auth broker.
+ * Inicia o login com um provedor externo (`providerId` de `GROK_PROVIDERS`),
+ * passando pelo intermediário de login da plataforma de origem.
  *
- * - **Live preview** (`*.grok-sandbox.com` iframe): opens a POPUP to
- *   `/auth/popup`, served by the template Vite plugin (see `vite.config.ts` +
- *   `popup.server.ts`) — 302s to the broker/upstream login (no app chrome) and,
- *   on return, posts the session bearer token back. We store it and refresh the
- *   session; no top-level navigation of the iframe to the broker.
- * - **Deployed** (and local non-iframe): a normal full-page redirect into the broker.
+ * - **Prévia ao vivo** (iframe em `*.<domínio-de-prévia>`): abre um POP-UP em
+ *   `/auth/popup`, servido pelo plugin do Vite do modelo (ver `vite.config.ts` e
+ *   `popup.server.ts`). Ele redireciona (302) para o login do intermediário ou do
+ *   provedor, sem a moldura do app, e, na volta, devolve o token bearer da sessão.
+ *   Guardamos o token e atualizamos a sessão, sem levar o iframe até o
+ *   intermediário.
+ * - **Site publicado** (e uso local fora de iframe): redirecionamento normal da
+ *   página inteira para o intermediário.
  *
- * Either way it clears any existing local session FIRST so switching providers
- * actually switches identity.
+ * Nos dois casos, a sessão local existente é apagada PRIMEIRO, para que trocar de
+ * provedor troque mesmo de identidade.
  */
 export async function signIn(
   providerId: string,
@@ -129,16 +133,17 @@ export async function signIn(
   const callbackURL = opts.callbackURL ?? "/";
   const errorCallbackURL = opts.errorCallbackURL ?? "/";
 
-  // Open the popup SYNCHRONOUSLY on the user gesture — before any await
-  // (including signOut). Awaiting first drops user-gesture privilege in some
-  // browsers when the opener is a cross-origin live-preview iframe.
+  // Abre o pop-up de forma SÍNCRONA, no próprio clique, antes de qualquer await
+  // (inclusive o signOut). Esperar antes faz alguns navegadores perderem a
+  // permissão do gesto do usuário quando quem abre é um iframe de prévia de outra
+  // origem.
   const popup = inLivePreview() ? openSignInPopup(providerId) : null;
 
-  // Clear any prior session so switching providers actually switches identity.
-  // Bounded because the popup is already open — a request that never settles
-  // would leave it hanging — but bounded PER ENVIRONMENT: only the server can
-  // end a deployed session, so cutting it short at the preview's 1.5s would
-  // start OAuth with the old session still live.
+  // Apaga a sessão anterior para que trocar de provedor troque mesmo de identidade.
+  // Tem limite de tempo porque o pop-up já está aberto e um pedido que nunca termina
+  // o deixaria travado. O limite depende do ambiente: só o servidor encerra uma
+  // sessão do site publicado, e cortar em 1,5 s, como na prévia, iniciaria o OAuth
+  // com a sessão antiga ainda valendo.
   await runPreSignInSignOut({
     livePreview: inLivePreview(),
     hasBearer: Boolean(getBearerToken()),
@@ -151,13 +156,14 @@ export async function signIn(
     const token = await waitForPopupToken(popup);
     if (!token) throw new Error("Sign-in was cancelled or failed");
     setBearerToken(token);
-    // Refresh the client session store with the bearer attached (onRequest).
-    // Avoid a full iframe reload when we're already on the destination — that
-    // reload was the slow "still loading after the popup closed" feeling.
+    // Atualiza o estado da sessão no navegador com o bearer anexado (onRequest).
+    // Evita recarregar o iframe inteiro quando já estamos na página de destino: esse
+    // recarregamento causava a sensação de "ainda carregando depois que o pop-up
+    // fechou".
     try {
       await authClient.getSession();
     } catch {
-      /* session store will recover on next useSession fetch */
+      /* o estado da sessão se recupera na próxima busca do useSession */
     }
     if (typeof window !== "undefined") {
       const dest = new URL(callbackURL, window.location.origin);
@@ -179,25 +185,26 @@ export async function signIn(
 }
 
 /**
- * Open `/auth/popup` in a new window. Must run synchronously inside the click
- * handler (no await before this). The path is served by the template Vite
- * plugin (`authPopupPlugin` in vite.config.ts) — NOT by a React route.
+ * Abre `/auth/popup` numa nova janela. Precisa rodar de forma síncrona dentro do
+ * tratamento do clique (nenhum await antes). O endereço é servido pelo plugin do
+ * Vite do modelo (`authPopupPlugin`, no vite.config.ts), NÃO por uma rota React.
  *
- * Opens the real URL directly (not about:blank → assign). From a cross-origin
- * iframe the about:blank dance often fails on the first click and the window
- * ends up showing the app shell.
+ * Abre direto o endereço real (e não about:blank seguido de troca de endereço). A
+ * partir de um iframe de outra origem, o truque do about:blank costuma falhar no
+ * primeiro clique, e a janela acaba mostrando a moldura do app.
  */
 function openSignInPopup(providerId: string): Window | null {
   const origin = window.location.origin;
   const url = `${origin}/auth/popup?providerId=${encodeURIComponent(providerId)}`;
-  // Unique name per attempt so a prior attempt stuck on the SPA is not reused.
+  // Um nome único por tentativa, para não reaproveitar uma tentativa anterior
+  // presa na aplicação.
   const name = `grok-signin-${Date.now()}`;
   return window.open(url, name, "popup,width=500,height=650");
 }
 
 /**
- * Wait for the popup's completion page to postMessage the session bearer (or
- * for the user to dismiss the popup).
+ * Espera a página final do pop-up enviar (postMessage) o token bearer da sessão,
+ * ou o usuário fechar o pop-up.
  */
 function waitForPopupToken(popup: Window): Promise<string | null> {
   return new Promise((resolve) => {
@@ -216,8 +223,8 @@ function waitForPopupToken(popup: Window): Promise<string | null> {
       if (!data || data.source !== "grok-auth-popup") return;
       settle(data.token ?? null);
     };
-    // Fallback when the user dismisses the popup. Grace period lets the
-    // completion page's postMessage win over a racing `popup.closed`.
+    // Plano B para quando o usuário fecha o pop-up. O tempo de tolerância deixa o
+    // postMessage da página final chegar antes do aviso de `popup.closed`.
     const pollTimer = window.setInterval(() => {
       if (!popup.closed) return;
       window.clearInterval(pollTimer);
@@ -233,23 +240,23 @@ function waitForPopupToken(popup: Window): Promise<string | null> {
 }
 
 /**
- * Sign out of THIS app's local session, clear the preview token, then redirect.
+ * Encerra a sessão local DESTE app, apaga o token da prévia e redireciona.
  *
- * Use this, never `authClient.signOut()` — see the note on `authClient`.
- * Sequencing lives in `scripts/sign-out-plan.mjs` so it can be unit-tested.
+ * Use esta função, nunca `authClient.signOut()`; ver a nota sobre `authClient`.
+ * A ordem dos passos fica em `scripts/sign-out-plan.mjs`, para poder ser testada.
  *
- * **Rejects when deployed if the server never confirms.** There the session is
- * an HttpOnly cookie only the server can clear, so redirecting anyway would
- * report a sign-out that did not happen. `<UserButton />` handles that for you;
- * a hand-rolled control must catch it and let the visitor retry. In the live
- * preview the local clear is sufficient, so it always resolves.
+ * **No site publicado, rejeita se o servidor não confirmar.** Lá a sessão é um
+ * cookie HttpOnly que só o servidor apaga, então redirecionar mesmo assim
+ * anunciaria uma saída que não aconteceu. O `<UserButton />` já trata isso; um
+ * botão feito à mão precisa capturar o erro e deixar o visitante tentar de novo.
+ * Na prévia ao vivo, apagar o lado local basta, então a função sempre resolve.
  */
 export async function signOut(redirectTo = "/"): Promise<void> {
   await runSignOut({
     livePreview: inLivePreview(),
     hasBearer: Boolean(getBearerToken()),
-    // Better Auth resolves with `{ error }` instead of rejecting, so surface a
-    // failed response as a rejection for the sequence to act on.
+    // O Better Auth resolve com `{ error }` em vez de rejeitar, então transformamos
+    // uma resposta de falha em rejeição para a sequência agir.
     requestSignOut: async () => {
       const { error } = await authClient.signOut();
       if (error) throw new Error(error.message ?? "Sign-out failed");

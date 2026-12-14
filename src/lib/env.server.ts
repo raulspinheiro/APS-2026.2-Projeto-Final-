@@ -4,10 +4,10 @@ export function env(key: string): string | undefined {
 }
 
 /**
- * Workspace preview vs deployed app. The deployer writes GROK_PROJECT_ID on
- * every publish; the sandbox preview never has it. Single source of truth for
- * the split — gate audience, gate endpoints and connector-token semantics all
- * key off this predicate.
+ * Prévia do espaço de trabalho da plataforma de origem × app publicado. A plataforma grava
+ * GROK_PROJECT_ID a cada publicação; a prévia nunca tem essa variável. Fonte única
+ * dessa divisão: o público do portão, os endereços do portão e o uso dos tokens de
+ * conectores dependem desta checagem. No F-PluvIA, a variável não existe.
  */
 export function isWorkspacePreview(): boolean {
   return !env("GROK_PROJECT_ID");

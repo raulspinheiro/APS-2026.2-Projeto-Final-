@@ -1,6 +1,7 @@
 /**
- * Kysely dialect for Better Auth over the app's embedded PGLite instance.
- * Lazy: resolves `getClient` on first connection so migrations can finish first.
+ * Dialeto do Kysely para o Better Auth usar a instância do PGlite embutida no app.
+ * Preguiçoso: só resolve `getClient` na primeira conexão, para as migrações
+ * terminarem antes.
  */
 import type { PGlite } from "@electric-sql/pglite";
 import {
@@ -20,7 +21,7 @@ import {
 
 type Client = PGlite;
 
-/** Factory used by `auth/server.ts`: `pgliteDialect(() => getPglite())`. */
+/** Fábrica usada por `auth/server.ts`: `pgliteDialect(() => getPglite())`. */
 export function pgliteDialect(
   getClient: () => Promise<Client> | Client,
 ): Dialect {
@@ -96,9 +97,9 @@ class LazyPGliteDriver implements Driver {
   }
 
   async destroy(): Promise<void> {
-    // Do not close the client: it is the shared getPglite() singleton used by
-    // app SQL (getSql). Only drop our local handle so auth teardown cannot
-    // poison the rest of the process.
+    // Não fecha o cliente: ele é a instância única de getPglite(), também usada pelo
+    // SQL da aplicação (getSql). Só descarta a referência local, para que desligar a
+    // autenticação não quebre o resto do processo.
     this.client = undefined;
     this.connection = undefined;
     this.queue = [];

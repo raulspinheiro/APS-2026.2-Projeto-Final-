@@ -1,29 +1,32 @@
 import { pendingMigrations } from "../../scripts/migration-plan.mjs";
 
-/** Which database backend is active. */
+/** Qual banco de dados está em uso. */
 export type DbSource = "neon" | "pglite";
 
-// An empty/whitespace DATABASE_URL (an easy misconfig in deploy UIs) must mean
-// "unset" — otherwise production would silently run on the PGLite fallback.
+// Um DATABASE_URL vazio ou só com espaços (erro fácil de cometer em painéis de
+// publicação) precisa contar como "não definido"; senão, a produção rodaria em
+// silêncio no PGlite de reserva.
 const rawDatabaseUrl =
   typeof process !== "undefined" ? process.env.DATABASE_URL : undefined;
 const databaseUrl =
   rawDatabaseUrl && rawDatabaseUrl.trim() ? rawDatabaseUrl : undefined;
 
 /**
- * Active backend: real **Neon** when `DATABASE_URL` is set (deployed / configured
- * sandbox), otherwise a local embedded **PGLite** (Postgres compiled to WASM) so
- * the app has a working database even with nothing configured — the live preview
- * included. Swap in Neon later by just setting `DATABASE_URL`; no code changes.
+ * Banco em uso: um **Postgres de verdade** quando `DATABASE_URL` está definido (o
+ * tipo se chama "neon" porque o modelo da plataforma de origem usava o Neon; no
+ * F-PluvIA é o Postgres da VM na Oracle, ou um Postgres local). Sem a variável, um
+ * **PGlite** embutido (Postgres compilado para WASM), para o app ter um banco
+ * funcionando mesmo sem configuração nenhuma. Trocar para o Postgres é só definir
+ * `DATABASE_URL`, sem mudar código.
  */
 export const dbSource: DbSource = databaseUrl ? "neon" : "pglite";
 
 /**
- * Minimal shared SQL surface, satisfied by both Neon and PGLite. Both the
- * tagged-template and `.query()` forms resolve to an array of row objects:
+ * Interface mínima de SQL, atendida tanto pelo Postgres quanto pelo PGlite. As duas
+ * formas, o template marcado e `.query()`, devolvem uma lista de linhas como objetos:
  *
  *   const sql = await getSql();
- *   const rows = await sql`select * from todos where id = ${id}`; // parameterized
+ *   const rows = await sql`select * from todos where id = ${id}`; // com parâmetros
  *   const rows2 = await sql.query("select * from todos where id = $1", [id]);
  */
 export interface Sql {
@@ -38,11 +41,12 @@ export interface Sql {
 }
 
 /**
- * Init state lives on globalThis as promises: dev HMR creates new instances of
- * this module, and two instances racing module-level state would open a second
- * pool or run two concurrent PGLite migration passes (whose duplicate
- * `_migrations` insert rejects — and would get memoized, poisoning every later
- * `getSql()`). A failed init clears its slot so the next call retries.
+ * O estado de inicialização fica em globalThis, como promessas: o HMR do
+ * desenvolvimento cria instâncias novas deste módulo, e duas instâncias disputando
+ * o estado do módulo abririam um segundo pool ou rodariam duas passadas de migração
+ * do PGlite ao mesmo tempo (cujo insert duplicado em `_migrations` falha, e a falha
+ * ficaria guardada, estragando todo `getSql()` seguinte). Uma inicialização que
+ * falha libera o seu lugar, para a próxima chamada tentar de novo.
  */
 const globalRef = globalThis as typeof globalThis & {
   __pgSqlPromise__?: Promise<Sql>;
@@ -51,16 +55,17 @@ const globalRef = globalThis as typeof globalThis & {
 };
 
 /**
- * Result-type parity: Postgres sends every value as text plus a type OID — the
- * JS value is the DRIVER's parsing choice, and pg and PGLite disagree (pg:
- * int8 -> string, date -> local-midnight Date; PGLite: int8 -> BigInt, which
- * JSON.stringify rejects, date -> UTC Date). Normalize both so preview and
- * production return identical, JSON-safe shapes:
- *   int8/bigint (incl. count(*)) -> number (past 2^53 loses precision — cast
- *                                   `::text` if you ever need huge integers)
- *   date                         -> 'YYYY-MM-DD' string
- *   interval                     -> Postgres interval text
- * numeric already comes back as a string on both (arbitrary precision).
+ * Mesmos tipos de resultado nos dois bancos: o Postgres envia cada valor como texto
+ * mais um código de tipo (OID), e o valor em JS é escolha do DRIVER, e o pg e o
+ * PGlite divergem (pg: int8 → string, date → Date à meia-noite local; PGlite:
+ * int8 → BigInt, que o JSON.stringify recusa, date → Date em UTC). Padronizamos os
+ * dois para o desenvolvimento e a produção devolverem os mesmos formatos, seguros
+ * para JSON:
+ *   int8/bigint (inclusive count(*)) → number (acima de 2^53 perde precisão; use
+ *                                     `::text` se um dia precisar de inteiros enormes)
+ *   date                             → texto 'AAAA-MM-DD'
+ *   interval                         → texto de intervalo do Postgres
+ * numeric já volta como texto nos dois (precisão arbitrária).
  */
 const OID_INT8 = 20;
 const OID_DATE = 1082;
@@ -69,13 +74,13 @@ const identity = (v: string) => v;
 
 type Run = <T>(text: string, params: unknown[]) => Promise<T[]>;
 
-/** Wrap a query runner in the tagged-template + `.query()` `Sql` surface. */
+/** Envolve um executor de consultas na interface `Sql` (template marcado e `.query()`). */
 function toSql(run: Run): Sql {
   const sql = (async <T = Record<string, unknown>>(
     strings: TemplateStringsArray,
     ...values: unknown[]
   ): Promise<T[]> => {
-    // Rebuild with $1, $2, … placeholders so values stay parameterized.
+    // Remonta com os marcadores $1, $2, … para os valores continuarem como parâmetros.
     let text = strings[0];
     for (let i = 0; i < values.length; i += 1) text += `$${i + 1}${strings[i + 1]}`;
     return run<T>(text, values);
@@ -106,9 +111,10 @@ function createNeonSql(): Promise<Sql> {
 }
 
 async function createPgliteSql(): Promise<Sql> {
-  // Embedded Postgres, imported on demand so it never loads on the Neon path.
-  // One in-memory instance per process, shared across HMR module instances, so
-  // data survives source edits (it resets on dev-server restart).
+  // Postgres embutido, importado só quando preciso, para nunca carregar no caminho
+  // do Postgres de verdade. Uma instância em memória por processo, compartilhada
+  // entre as instâncias do módulo no HMR, para os dados sobreviverem a edições do
+  // código (eles somem quando o servidor de desenvolvimento reinicia).
   globalRef.__pgliteInstance__ ??= (async () => {
     const { PGlite } = await import("@electric-sql/pglite");
     const pg = new PGlite({
@@ -129,13 +135,14 @@ async function createPgliteSql(): Promise<Sql> {
   });
   const pg = await globalRef.__pgliteInstance__;
 
-  // Apply migrations/ (the single schema source) so preview matches production.
-  // SQL is inlined by the bundler via import.meta.glob (no runtime fs); applied
-  // files are tracked in _migrations. The glob does not descend, so the opt-in
-  // auth schema under migrations/auth/ stays out. Runs once per module instance
-  // — so an HMR reload after adding a migration file applies it live — with
-  // passes serialized on a global chain so concurrent callers never
-  // double-apply.
+  // Aplica migrations/ (a fonte única do esquema), para o desenvolvimento ficar igual
+  // à produção. O SQL é embutido pelo empacotador via import.meta.glob (sem ler
+  // arquivos em tempo de execução); os arquivos aplicados ficam registrados em
+  // _migrations. A busca não desce em subpastas, então o esquema opcional em
+  // migrations/auth/ fica de fora. Roda uma vez por instância do módulo (assim, um
+  // recarregamento do HMR depois de criar uma migração a aplica na hora), com as
+  // passadas enfileiradas numa corrente global para chamadas simultâneas nunca
+  // aplicarem duas vezes.
   const migrate = async (): Promise<void> => {
     const migrations = import.meta.glob("/migrations/*.sql", {
       query: "?raw",
@@ -156,7 +163,7 @@ async function createPgliteSql(): Promise<Sql> {
     }
   };
   const pass = (globalRef.__pgliteMigrateChain__ ?? Promise.resolve())
-    .catch(() => undefined) // an earlier failed pass must not wedge the chain
+    .catch(() => undefined) // uma passada anterior que falhou não pode travar a fila
     .then(migrate);
   globalRef.__pgliteMigrateChain__ = pass;
   await pass;
@@ -180,24 +187,26 @@ async function createSql(): Promise<Sql> {
 }
 
 /**
- * Get the shared, **server-only** SQL client. Neon when `DATABASE_URL` is set,
- * otherwise the local PGLite fallback. Memoized — safe to call per request.
+ * Devolve o cliente SQL compartilhado, **só do servidor**: Postgres quando
+ * `DATABASE_URL` está definido, senão o PGlite local. Guardado depois da primeira
+ * chamada; pode ser chamado a cada pedido.
  *
- * Schema comes from `migrations/*.sql`, auto-applied before the first query on
- * both backends — define tables there, never inline in server functions.
+ * O esquema vem de `migrations/*.sql`, aplicado antes da primeira consulta nos dois
+ * bancos: defina as tabelas lá, nunca dentro das funções de servidor.
  */
 export function getSql(): Promise<Sql> {
   sqlPromise ??= createSql().catch((err) => {
-    sqlPromise = null; // don't memoize failures — let the next call retry
+    sqlPromise = null; // não guarda falhas: a próxima chamada tenta de novo
     throw err;
   });
   return sqlPromise;
 }
 
 /**
- * The shared PGLite instance (preview only), with `migrations/*.sql` applied.
- * Lets Better Auth persist to the SAME embedded DB as app data in preview (via a
- * Kysely dialect). Throws when `DATABASE_URL` is set (that path uses Neon).
+ * A instância compartilhada do PGlite (só sem `DATABASE_URL`), com
+ * `migrations/*.sql` aplicado. Permite ao Better Auth gravar no MESMO banco
+ * embutido dos dados do app (por um dialeto do Kysely). Lança erro quando
+ * `DATABASE_URL` está definido (aí o caminho é o Postgres).
  */
 export async function getPglite(): Promise<import("@electric-sql/pglite").PGlite> {
   if (dbSource !== "pglite") {
@@ -210,22 +219,24 @@ export async function getPglite(): Promise<import("@electric-sql/pglite").PGlite
 }
 
 /**
- * Finish DB bootstrap before the server handles traffic.
+ * Termina a inicialização do banco antes de o servidor atender pedidos.
  *
- * - **PGLite** (preview / no `DATABASE_URL`): open the in-memory DB and apply
- *   `migrations/*.sql`. Idempotent — concurrent callers share one promise.
- * - **Neon**: no-op (pool is created lazily on first query).
+ * - **PGlite** (sem `DATABASE_URL`): abre o banco em memória e aplica
+ *   `migrations/*.sql`. Pode ser chamado várias vezes: chamadas simultâneas
+ *   compartilham a mesma promessa.
+ * - **Postgres**: não faz nada (o pool é criado na primeira consulta).
  *
- * Vite `configureServer` awaits this at dev startup; production imports of this
- * module kick it off immediately (see bottom of file).
+ * O `configureServer` do Vite espera esta função ao iniciar o desenvolvimento; em
+ * produção, importar este módulo já a dispara (ver o fim do arquivo).
  */
 export function ensureDbReady(): Promise<void> {
   if (dbSource !== "pglite") return Promise.resolve();
   return getSql().then(() => undefined);
 }
 
-// Server-only eager start: kick PGLite bootstrap as soon as this module loads in
-// Node. Client bundles never hit this path (`getSql` throws in the browser).
+// Início antecipado, só no servidor: dispara a inicialização do PGlite assim que o
+// módulo carrega no Node. O pacote do navegador nunca passa por aqui (`getSql`
+// lança erro no navegador).
 const globalBoot = globalThis as typeof globalThis & {
   __pgBootstrapPromise__?: Promise<void>;
 };

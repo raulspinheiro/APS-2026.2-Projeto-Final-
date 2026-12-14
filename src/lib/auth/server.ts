@@ -1,33 +1,39 @@
 /**
- * Self-hosted Better Auth for THIS app (server-only).
+ * Better Auth hospedado pelo próprio app. Só no servidor.
  *
- * Pre-wired for live preview + deploy — do not rewrite this file. To enable
- * local email/password, flip the flag in `./email-password` only (see auth skill).
+ * Nota do F-PluvIA (v5.2 em diante): além do intermediário de login da plataforma de origem, que
+ * continua aqui para a prévia da plataforma, este arquivo liga o login por e-mail e
+ * senha (`./email-password`) e o Google direto, com o cliente OAuth do próprio
+ * projeto (`GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`). No F-PluvIA, são esses
+ * dois os métodos usados.
  *
- * The app runs its own Better Auth at `/api/auth/*`, so the session cookie stays
- * on this app's own origin. Sign-in federates to the shared **Grok auth broker**
- * (`GROK_AUTH_ISSUER`) via the `genericOAuth` plugin — the broker brokers the
- * upstream sign-in methods (Google, X, …) and holds their shared secrets; this
- * app only holds its own client id/secret and names the upstream it wants via
- * each provider's `idp` hint.
+ * O texto abaixo vem do modelo original da plataforma de origem.
  *
- * Tri-mode:
- *   - Deployed: the deployer injects a per-app `GROK_AUTH_*` + `BETTER_AUTH_URL`
- *     + `DATABASE_URL`, so real federated auth is persisted in Postgres.
- *   - Sandbox live preview: no injection -> falls back to the shared **preview
- *     client** (`./preview`) and derives the preview's `https://*.grok-sandbox.com`
- *     origin from the request, so real sign-in works (no demo users). Sessions
- *     and identities persist in the embedded PGLite DB (same DB as app data);
- *     the process restart wipes both. Live-preview iframe clients use a bearer
- *     token (partitioned cookies) — see `client.ts`.
- *   - Off (`VITE_AUTH_ENABLED=false`, the shipped default): no providers;
- *     `requireUserId` resolves a dev user with no database configured, and
- *     throws fail-closed once `DATABASE_URL` is set (see `verify.server.ts`).
+ * O app roda o próprio Better Auth em `/api/auth/*`, então o cookie de sessão fica na
+ * origem do app. O login se federa ao **intermediário de login da plataforma de origem**
+ * (`GROK_AUTH_ISSUER`) pelo plugin `genericOAuth`: o intermediário cuida dos métodos
+ * de login externos (Google, X, …) e guarda os segredos deles; o app só guarda o
+ * próprio id e segredo de cliente e diz qual provedor quer pela dica `idp`.
  *
- * NEVER import this from client code — it pulls in `pg` + the preview secret +
- * server-only Better Auth internals. The client uses `@/lib/auth/client`;
- * components read the user via `@/lib/auth/use-current-user`; server functions get
- * a verified id via `@/lib/auth/middleware`.
+ * Três modos:
+ *   - Publicado pela plataforma de origem: ela injeta `GROK_AUTH_*`, `BETTER_AUTH_URL` e
+ *     `DATABASE_URL`, e a autenticação federada fica gravada no Postgres.
+ *   - Prévia ao vivo: sem injeção, usa o **cliente de prévia** compartilhado
+ *     (`./preview`) e descobre a origem `https://*.<domínio-de-prévia>` pelo pedido,
+ *     então o login é real (sem usuários de demonstração). Sessões e identidades
+ *     ficam no PGlite embutido (o mesmo banco dos dados do app); reiniciar o
+ *     processo apaga os dois. No iframe da prévia, o navegador usa um token bearer
+ *     (cookies particionados); ver `client.ts`.
+ *   - Desligado (`VITE_AUTH_ENABLED=false`, padrão do modelo): nenhum provedor;
+ *     `requireUserId` devolve um usuário de desenvolvimento quando não há banco
+ *     configurado e lança erro, por segurança, quando `DATABASE_URL` existe (ver
+ *     `verify.server.ts`).
+ *
+ * NUNCA importe este arquivo no navegador: ele traz o `pg`, o segredo da prévia e
+ * partes internas do Better Auth que são só do servidor. O navegador usa
+ * `@/lib/auth/client`; os componentes leem o usuário por
+ * `@/lib/auth/use-current-user`; as funções de servidor obtêm o id verificado por
+ * `@/lib/auth/middleware`.
  */
 import { betterAuth } from "better-auth";
 import { bearer, genericOAuth } from "better-auth/plugins";
@@ -47,14 +53,15 @@ import {
   PREVIEW_CLIENT_SECRET,
 } from "./preview";
 
-// Kick (and share) PGLite bootstrap as soon as the auth server module loads.
+// Dispara (e compartilha) a inicialização do PGlite assim que este módulo carrega.
 void ensureDbReady();
 
 /**
- * Preview secret must outlive module reloads: PGLite (and its session rows) is
- * stored on `globalThis`, so an HMR re-eval of this file must NOT mint a new
- * signing secret or every existing session becomes invalid mid-dev. Process
- * restart clears both the secret and PGLite together.
+ * O segredo da prévia precisa sobreviver a recarregamentos do módulo: o PGlite (e
+ * as sessões gravadas nele) fica em `globalThis`, então uma reavaliação deste
+ * arquivo pelo HMR NÃO pode gerar um segredo de assinatura novo, ou todas as
+ * sessões abertas viram inválidas no meio do desenvolvimento. Reiniciar o processo
+ * apaga o segredo e o PGlite juntos.
  */
 const globalAuthRef = globalThis as typeof globalThis & {
   __grokAuthPreviewSecret__?: string;
@@ -64,57 +71,59 @@ function previewAuthSecret(): string {
   return globalAuthRef.__grokAuthPreviewSecret__;
 }
 
-/** Read an env var, treating empty/whitespace as unset. */
+/** Lê uma variável de ambiente, tratando valor vazio ou só com espaços como ausente. */
 const env = (key: string): string | undefined => {
   const value = process.env[key]?.trim();
   return value ? value : undefined;
 };
 
-// Explicit off-switch. The deployer sets `VITE_AUTH_ENABLED=true` when it
-// provisions auth; set it to "false" to force auth off everywhere (dev user).
+// Interruptor explícito. A plataforma define `VITE_AUTH_ENABLED=true` quando liga a
+// autenticação; com "false", a autenticação fica desligada em todo lugar (usuário
+// de desenvolvimento).
 const authDisabled = env("VITE_AUTH_ENABLED") === "false";
 
-// Broker federation creds: the deployer injects a per-app client when deployed;
-// otherwise fall back to the shared live-preview client, which the broker accepts
-// for any `*.grok-sandbox.com` callback (see `./preview`).
+// Credenciais da federação com o intermediário: a plataforma injeta um cliente do
+// app quando publica; senão, usa o cliente compartilhado da prévia, que o
+// intermediário aceita para qualquer retorno em `*.<domínio-de-prévia>` (ver
+// `./preview`).
 const grokIssuer = env("GROK_AUTH_ISSUER") ?? GROK_ISSUER_DEFAULT;
 const grokClientId = env("GROK_AUTH_CLIENT_ID") ?? PREVIEW_CLIENT_ID;
 const grokClientSecret = env("GROK_AUTH_CLIENT_SECRET") ?? PREVIEW_CLIENT_SECRET;
 
-/** True when federated sign-in is active (real auth is enforced). */
+/** Verdadeiro quando o login federado está ativo (a autenticação real é exigida). */
 export const authConfigured =
   !authDisabled && Boolean(grokClientId && grokClientSecret);
 
-// This app's own Better Auth origin. When deployed the deployer injects the
-// public URL. In the sandbox live preview there's no fixed URL (each preview gets
-// a dynamic `*.grok-sandbox.com` host), so we hand Better Auth a dynamic baseURL:
-// it derives the origin per-request from the (proxied) host, validated against the
-// preview allowlist, which makes the OAuth `redirect_uri` the concrete preview URL
-// the broker's preview client accepts.
+// Origem do Better Auth deste app. Num app publicado, vem do endereço público
+// (`BETTER_AUTH_URL`). Na prévia ao vivo não há endereço fixo (cada prévia ganha um
+// host dinâmico `*.<domínio-de-prévia>`), então o Better Auth recebe um baseURL
+// dinâmico: descobre a origem a cada pedido pelo host (repassado pelo proxy),
+// conferido com a lista da prévia, e o `redirect_uri` do OAuth vira o endereço
+// concreto que o cliente de prévia aceita.
 const explicitBaseURL = env("BETTER_AUTH_URL");
 // Explicit `string[]` (not a readonly tuple) — Better Auth's DynamicBaseURLConfig
 // requires a mutable `allowedHosts: string[]`.
 const previewAllowedHosts: string[] = [...PREVIEW_ALLOWED_HOSTS];
-// Local `npm run dev` (port 8080 contract). Browsers may send Origin as any of
-// these for the same server — trusting only `localhost` rejects `127.0.0.1` and
-// breaks email/password with "Invalid origin".
+// `npm run dev` local (porta 8080 combinada). O navegador pode mandar a Origin em
+// qualquer uma destas formas para o mesmo servidor; confiar só em `localhost`
+// recusaria `127.0.0.1` e quebraria o e-mail e senha com "Invalid origin".
 const LOCAL_DEV_ORIGINS: string[] = [
   "http://localhost:8080",
   "http://127.0.0.1:8080",
   "http://[::1]:8080",
 ];
 const baseURL = explicitBaseURL ?? {
-  // Include loopback hosts so dynamic baseURL resolves for local email/password
-  // (not only the preview wildcard).
+  // Inclui os endereços locais para o baseURL dinâmico funcionar também no e-mail e
+  // senha local (e não só no curinga da prévia).
   allowedHosts: [...previewAllowedHosts, "localhost", "127.0.0.1", "[::1]"],
-  // `auto` → trust both http:// and https:// expansions of allowedHosts
-  // (preview is https; local dev is http).
+  // `auto` → confia nas versões http:// e https:// de allowedHosts (a prévia é https;
+  // o desenvolvimento local é http).
   protocol: "auto" as const,
   fallback: "http://localhost:8080",
 };
 
-// Origins Better Auth accepts on credentialed POSTs (sign-up/sign-in, etc.).
-// Missing entries here surface as FORBIDDEN "Invalid origin".
+// Origens que o Better Auth aceita em POSTs com credenciais (cadastro, login etc.).
+// Uma origem que falte aqui aparece como FORBIDDEN "Invalid origin".
 const trustedOrigins: string[] = explicitBaseURL
   ? [explicitBaseURL, ...LOCAL_DEV_ORIGINS]
   : [
@@ -127,52 +136,51 @@ const trustedOrigins: string[] = explicitBaseURL
 
 const databaseUrl = env("DATABASE_URL");
 
-// Google direto (fora da plataforma Grok): cliente OAuth criado pelo dono do projeto no Google Cloud Console.
+// Google direto (fora da plataforma de origem): cliente OAuth criado pelo dono do projeto no Google Cloud Console.
 // Só liga quando as duas variáveis existem; os segredos ficam no .env / systemd, nunca no código.
 const googleClientId = env("GOOGLE_CLIENT_ID");
 const googleClientSecret = env("GOOGLE_CLIENT_SECRET");
 export const googleDiretoConfigurado = !authDisabled && Boolean(googleClientId && googleClientSecret);
 
-// Static broker OAuth endpoints (skip OIDC discovery on every sign-in / callback).
-// Discovery would cost an extra network hop to the broker before the popup can
-// even redirect to Google/X — the live-preview popup felt stuck on the app for
-// that whole round-trip. These paths match the broker's discovery document.
+// Endereços OAuth fixos do intermediário (pula a descoberta OIDC a cada login e
+// retorno). A descoberta custaria uma ida extra ao intermediário antes de o pop-up
+// conseguir redirecionar para o Google ou o X; na prévia, o pop-up parecia preso no
+// app durante essa espera. Estes caminhos são os do documento de descoberta do
+// intermediário.
 const issuerBase = grokIssuer.replace(/\/+$/, "");
 const grokAuthorizationUrl = `${issuerBase}/api/auth/oauth2/authorize`;
 const grokTokenUrl = `${issuerBase}/api/auth/oauth2/token`;
 const grokUserInfoUrl = `${issuerBase}/api/auth/oauth2/userinfo`;
 
-// Real Postgres when `DATABASE_URL` is set (deployed apps), else the app's
-// embedded PGLite (preview) via a Kysely dialect — so Better Auth persists to the
-// SAME DB as app data, including email/password users. Both use the Better Auth
-// schema from `migrations/auth/0001_auth.sql`, copied into `migrations/` when
-// the app turns sign-in on.
+// Postgres de verdade quando `DATABASE_URL` existe (site publicado); senão, o
+// PGlite embutido (desenvolvimento e prévia), por um dialeto do Kysely. Assim o
+// Better Auth grava no MESMO banco dos dados do app, inclusive os usuários de
+// e-mail e senha. Os dois usam o esquema do Better Auth de `migrations/0001_auth.sql`.
 const database = databaseUrl
   ? new Pool({ connectionString: databaseUrl })
   : { dialect: pgliteDialect(() => getPglite()), type: "postgres" as const };
 
-/** Session token cookie name — also read by the live-preview popup completion page. */
+/** Nome do cookie do token de sessão; também lido pela página final do pop-up da prévia. */
 export const SESSION_TOKEN_COOKIE = "__Host-grok-auth.session_token";
 
-// Built separately so the `betterAuth({...})` call stays easy to edit without
-// breaking brackets (models often trip on the conditional plugin spread).
+// Montado à parte para a chamada `betterAuth({...})` continuar fácil de editar sem
+// errar os colchetes (o espalhamento condicional de plugins costuma confundir).
 const grokOAuthPlugin = authConfigured
   ? genericOAuth({
       config: GROK_PROVIDERS.map(({ providerId, idp }) => ({
         providerId,
         clientId: grokClientId as string,
         clientSecret: grokClientSecret as string,
-        // Prefer static endpoints over `discoveryUrl` so initiating (and
-        // completing) OAuth does not wait on a broker discovery fetch.
+        // Prefere os endereços fixos ao `discoveryUrl`, para iniciar (e terminar) o OAuth
+        // sem esperar uma busca de descoberta no intermediário.
         authorizationUrl: grokAuthorizationUrl,
         tokenUrl: grokTokenUrl,
         userInfoUrl: grokUserInfoUrl,
         scopes: ["openid", "profile", "email"],
-        // `prompt: "login"` forces the broker to re-authenticate against the
-        // upstream on every sign-in instead of silently reusing an existing
-        // broker session. Combined with the broker sending Google
-        // `prompt=select_account`, the user always gets the account chooser
-        // and can pick (or switch) which account to sign in with.
+        // `prompt: "login"` obriga o intermediário a autenticar de novo no provedor a cada
+        // login, em vez de reaproveitar em silêncio uma sessão que já existia lá. Junto com
+        // o `prompt=select_account` que o intermediário envia ao Google, o usuário sempre
+        // vê a escolha de conta e pode escolher (ou trocar) com qual entrar.
         authorizationUrlParams: { idp, prompt: "login" },
       })),
     })
@@ -185,17 +193,18 @@ export const auth = betterAuth({
   secret: env("BETTER_AUTH_SECRET") ?? previewAuthSecret(),
   database,
 
-  // CSRF / origin check for credentialed auth POSTs (email sign-up/sign-in, …).
-  // See `trustedOrigins` construction above — must cover live preview hosts AND
-  // local loopback variants, or clients get "Invalid origin".
+  // Proteção contra CSRF: checagem da origem nos POSTs de autenticação com
+  // credenciais (cadastro e login por e-mail, …). Ver a montagem de
+  // `trustedOrigins` acima: precisa cobrir os hosts da prévia E as variações locais,
+  // ou o navegador recebe "Invalid origin".
   trustedOrigins,
 
-  // Encrypt broker-issued OAuth tokens at rest, and treat the broker's upstreams
-  // as trusted first-party identities. The broker owns identity and X emails are
-  // synthetic/unverified, so WITHOUT this a login can fail with
-  // `account_not_linked` (Better Auth refuses to attach an untrusted, unverified
-  // identity to an existing user). Google and X carry DISTINCT emails, so this
-  // never merges them into one user — they stay separate identities.
+  // Criptografa, no banco, os tokens OAuth emitidos pelo intermediário e trata os
+  // provedores dele como identidades confiáveis. O intermediário é dono da
+  // identidade, e os e-mails do X são sintéticos e não verificados; SEM isto, um login
+  // pode falhar com `account_not_linked` (o Better Auth se recusa a ligar uma
+  // identidade não confiável e não verificada a um usuário existente). Google e X
+  // têm e-mails DIFERENTES, então isto nunca junta os dois num usuário só.
   account: {
     encryptOAuthTokens: true,
     accountLinking: {
@@ -205,22 +214,22 @@ export const auth = betterAuth({
         GATE_PROVIDER_ID,
         "google",
       ],
-      // X's synthetic email is never "verified", so don't gate linking on the
-      // local user's email-verified state.
+      // O e-mail sintético do X nunca é "verificado", então a ligação de contas não
+      // depende do e-mail verificado do usuário local.
       requireLocalEmailVerified: false,
     },
   },
 
-  // Cache the session in the short-lived signed `session_data` cookie so reads
-  // (incl. the client's `/get-session`) skip the DB — this shrinks the "loading"
-  // window and reduces auth flicker. See the `auth` skill for the full
-  // flicker-prevention guidance (gate on `isPending`; SSR the session).
+  // Guarda a sessão no cookie assinado de curta duração `session_data`, para que as
+  // leituras (inclusive o `/get-session` do navegador) não precisem ir ao banco. Isso
+  // encurta o tempo de "carregando" e evita a tela piscando entre logado e
+  // deslogado (esperar `isPending`; carregar a sessão no SSR).
   session: { cookieCache: { enabled: true, maxAge: 300 } },
 
-  // Local email/password — toggled only via `./email-password` (not a plugin).
+  // E-mail e senha local: ligado ou desligado só em `./email-password` (não é plugin).
   ...(emailAndPasswordEnabled ? { emailAndPassword: { enabled: true } } : {}),
 
-  // Login com Google direto, sem o intermediário do Grok. Retorno em /api/auth/callback/google.
+  // Login com Google direto, sem o intermediário da plataforma de origem. Retorno em /api/auth/callback/google.
   ...(googleDiretoConfigurado
     ? {
         socialProviders: {
@@ -233,13 +242,13 @@ export const auth = betterAuth({
       }
     : {}),
 
-  // `__Host-` prefixed cookies: the browser REFUSES any same-named cookie that
-  // carries a `Domain` attribute, so a sibling `*.grok.me` app cannot "toss" a
-  // `Domain=.grok.me` session cookie onto this app. `__Host-` requires Secure +
-  // Path=/ + no Domain; Better Auth otherwise uses `__Secure-` (which permits
-  // Domain), so we drop its auto prefix (`useSecureCookies: false`) and set
-  // Secure + the names ourselves. (Browsers allow Secure cookies on
-  // `http://localhost`, so local dev still works.)
+  // Cookies com prefixo `__Host-`: o navegador RECUSA qualquer cookie com o mesmo nome
+  // que traga o atributo `Domain`, então um app vizinho no mesmo domínio não consegue
+  // "jogar" um cookie de sessão `Domain=.<domínio-publicado>` neste app. `__Host-` exige Secure,
+  // Path=/ e nenhum Domain; o Better Auth usaria `__Secure-` (que permite Domain),
+  // então desligamos o prefixo automático (`useSecureCookies: false`) e definimos o
+  // Secure e os nomes aqui. (O navegador aceita cookies Secure em
+  // `http://localhost`, então o desenvolvimento local continua funcionando.)
   advanced: {
     useSecureCookies: false,
     defaultCookieAttributes: { secure: true, sameSite: "lax", path: "/" },
@@ -254,20 +263,19 @@ export const auth = betterAuth({
   plugins: [
     gateIdentitySessions(),
 
-    // One genericOAuth provider per upstream (when auth is on), all federating
-    // to the broker with the SAME client and differing only by the `idp` hint.
+    // Um provedor genericOAuth por provedor externo (com a autenticação ligada), todos
+    // federados ao intermediário com o MESMO cliente, mudando só a dica `idp`.
     ...(grokOAuthPlugin ? [grokOAuthPlugin] : []),
 
-    // Accept `Authorization: Bearer <session-token>` as an alternative to the
-    // cookie. Needed for the LIVE PREVIEW: the app runs in an embedded iframe
-    // where cookies are partitioned, so after popup sign-in it authenticates with
-    // a bearer token instead (see `client.ts` / the `auth` skill). The hook only
-    // fires when an Authorization header is present, so the cookie path
-    // (deployed apps) is unaffected.
+    // Aceita `Authorization: Bearer <token-da-sessão>` como alternativa ao cookie.
+    // Necessário na PRÉVIA AO VIVO: o app roda num iframe com cookies particionados,
+    // então, depois do login pelo pop-up, ele se autentica com um token bearer (ver
+    // `client.ts`). O gancho só age quando há o cabeçalho Authorization, então o
+    // caminho por cookie (site publicado) não muda.
     bearer(),
 
-    // Bridges Better Auth's Set-Cookie into TanStack Start responses. MUST be
-    // last so it runs after every other plugin's hooks.
+    // Leva os Set-Cookie do Better Auth para as respostas do TanStack Start. PRECISA
+    // ser o último, para rodar depois dos ganchos de todos os outros plugins.
     tanstackStartCookies(),
   ],
 });
@@ -276,6 +284,6 @@ export function readSessionToken(): string | null {
   return getCookie(SESSION_TOKEN_COOKIE) ?? null;
 }
 
-// Re-exported for convenience; the array lives in the dependency-free
-// `providers.ts` so the client can import it too.
+// Reexportado por conveniência; a lista fica em `providers.ts`, sem dependências,
+// para o navegador também poder importá-la.
 export { GROK_PROVIDERS } from "./providers";

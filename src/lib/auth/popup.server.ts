@@ -1,24 +1,25 @@
 /**
- * Live-preview sign-in popup — server-only (NEVER import from the client).
+ * Pop-up de login da prévia ao vivo da plataforma de origem. Só no servidor (NUNCA importe no
+ * navegador).
  *
- * The sandbox preview runs the app in a partitioned iframe, so OAuth must happen
- * in a top-level popup (first-party cookies). This handler is the ENTIRE popup
- * document — no React shell:
+ * A prévia roda o app num iframe particionado, então o OAuth precisa acontecer numa
+ * janela pop-up de primeiro nível (cookies do próprio site). Este tratador é a
+ * página INTEIRA do pop-up, sem a moldura React:
  *
- *   Phase 1 (`?providerId=…`): start OAuth server-side and 302 straight to the
- *     broker / upstream login page. The popup never paints the app.
- *   Phase 2 (`?done=1`): after the broker round-trip, emit a tiny HTML page that
- *     posts the session token to the opener and closes. No SPA hydrate, no
- *     server-fn round-trip.
+ *   Fase 1 (`?providerId=…`): inicia o OAuth no servidor e redireciona (302) direto
+ *     para o login do intermediário ou do provedor. O pop-up nunca desenha o app.
+ *   Fase 2 (`?done=1`): depois da ida e volta pelo intermediário, gera uma página
+ *     HTML mínima que envia o token de sessão à janela que abriu o pop-up e fecha.
+ *     Sem carregar a aplicação nem chamar funções de servidor.
  *
- * Wired automatically by the Vite `authPopupPlugin` in `vite.config.ts` during
- * `npm run dev` (live preview). Do NOT create `src/routes/auth/popup.tsx` — a
- * React route here paints the full app shell in the popup. The opener lives in
- * `client.ts` (`signIn` → `openSignInPopup`).
+ * Ligado automaticamente pelo plugin `authPopupPlugin` do Vite (em
+ * `vite.config.ts`) durante o `npm run dev` da prévia. NÃO crie
+ * `src/routes/auth/popup.tsx`: uma rota React aqui desenharia o app inteiro dentro
+ * do pop-up. Quem abre o pop-up está em `client.ts` (`signIn` → `openSignInPopup`).
  */
 import { auth, SESSION_TOKEN_COOKIE } from "./server";
 
-/** Message shape the popup posts to the opener (must match `client.ts`). */
+/** Formato da mensagem que o pop-up envia a quem o abriu (precisa bater com `client.ts`). */
 type PopupMessage = {
   source: "grok-auth-popup";
   token: string | null;
@@ -26,8 +27,8 @@ type PopupMessage = {
 };
 
 /**
- * Handle `GET /auth/popup`. Invoked by the Vite `authPopupPlugin` (dev / live
- * preview). Do not re-export this from a React route file.
+ * Trata `GET /auth/popup`. Chamado pelo plugin `authPopupPlugin` do Vite
+ * (desenvolvimento e prévia ao vivo). Não reexporte isto a partir de uma rota React.
  */
 export async function handleAuthPopupRequest(request: Request): Promise<Response> {
   const url = new URL(request.url);
@@ -45,7 +46,7 @@ export async function handleAuthPopupRequest(request: Request): Promise<Response
       status: 200,
       headers: {
         "content-type": "text/html; charset=utf-8",
-        // Never cache a page that embeds a session token.
+        // Nunca guardar em cache uma página que contém um token de sessão.
         "cache-control": "no-store",
       },
     });
@@ -59,7 +60,7 @@ export async function handleAuthPopupRequest(request: Request): Promise<Response
     });
   }
 
-  // Stay first-party for the callback so the session cookie lands in THIS popup.
+  // O retorno fica no próprio site para o cookie de sessão cair NESTE pop-up.
   const back = `${url.origin}/auth/popup?done=1`;
   try {
     const apiRes = await auth.api.signInWithOAuth2({
@@ -68,8 +69,8 @@ export async function handleAuthPopupRequest(request: Request): Promise<Response
         callbackURL: back,
         errorCallbackURL: `${back}&error=1`,
       },
-      // Forward the preview host so Better Auth derives the correct baseURL /
-      // redirect_uri for the dynamic `*.grok-sandbox.com` origin.
+      // Repassa o endereço da prévia para o Better Auth calcular o baseURL e o
+      // redirect_uri certos para a origem dinâmica da prévia (`*.<domínio-de-prévia>`).
       headers: request.headers,
       asResponse: true,
     });
@@ -95,8 +96,9 @@ export async function handleAuthPopupRequest(request: Request): Promise<Response
       });
     }
 
-    // 302 to the broker (which headlessly forwards to Google/X). Forward any
-    // Set-Cookie (OAuth state / PKCE) so the callback can complete in this popup.
+    // Redireciona (302) para o intermediário, que segue sozinho para o Google ou o X.
+    // Repassa os Set-Cookie (estado do OAuth e PKCE) para o retorno poder terminar
+    // neste pop-up.
     const headers = new Headers({ location, "cache-control": "no-store" });
     for (const cookie of apiRes.headers.getSetCookie()) {
       headers.append("set-cookie", cookie);
@@ -122,10 +124,10 @@ function completionResponse(message: PopupMessage): Response {
   });
 }
 
-/** Minimal HTML: postMessage the token to the opener and close. No React. */
+/** HTML mínimo: envia o token por postMessage a quem abriu o pop-up e fecha. Sem React. */
 function completionHtml(message: PopupMessage): string {
-  // JSON is safe inside a <script type="application/json"> block; the inline
-  // script only reads it. Avoids escaping pitfalls of embedding in JS source.
+  // JSON é seguro dentro de um bloco <script type="application/json">; o script
+  // embutido só o lê. Evita os problemas de escapar texto dentro de código JS.
   const payload = JSON.stringify(message).replace(/</g, "\\u003c");
   return `<!doctype html>
 <html lang="en">
@@ -157,7 +159,7 @@ function completionHtml(message: PopupMessage): string {
 </html>`;
 }
 
-/** Read a single cookie value from the request (handles `=` inside values). */
+/** Lê o valor de um cookie do pedido (aceita `=` dentro do valor). */
 function readCookie(request: Request, name: string): string | null {
   const header = request.headers.get("cookie");
   if (!header) return null;

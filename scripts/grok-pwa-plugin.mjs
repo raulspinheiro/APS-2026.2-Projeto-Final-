@@ -1,5 +1,5 @@
 /**
- * Metade de desenvolvimento/preview (Vite) da moldura PWA da plataforma: serve o tutorial
+ * Metade de desenvolvimento/preview (Vite) da moldura PWA da plataforma de origem: serve o tutorial
  * ?install=1 e o manifesto por app, e injeta tags de head PWA que faltam nos
  * documentos do app. A metade do app publicado vive em server/middleware/grok-pwa.ts;
  * ambas compartilham scripts/grok-pwa-shared.mjs.

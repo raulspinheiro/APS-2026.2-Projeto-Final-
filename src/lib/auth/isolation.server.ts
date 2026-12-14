@@ -1,26 +1,31 @@
 import { getRequest } from "@tanstack/react-start/server";
 
 /**
- * Fetch-Metadata sibling isolation — **server-only** (`.server.ts` suffix).
+ * Isolamento entre apps vizinhos por Fetch-Metadata. **Só no servidor** (sufixo
+ * `.server.ts`).
  *
- * MUST keep the `.server` suffix: this file imports `@tanstack/react-start/server`
- * (`getRequest` → Node `AsyncLocalStorage`). If it is imported from a dual
- * client/server module under a non-`.server` name, Vite ships it to the browser
- * and the app dies with: `AsyncLocalStorage is not a constructor`.
+ * O sufixo `.server` é OBRIGATÓRIO: este arquivo importa
+ * `@tanstack/react-start/server` (`getRequest` → `AsyncLocalStorage` do Node). Se
+ * for importado por um módulo que roda no navegador e no servidor, com um nome sem
+ * `.server`, o Vite o envia ao navegador e o app quebra com:
+ * `AsyncLocalStorage is not a constructor`.
  *
- * Apps deployed on `*.grok.me` are "same-site" to each other but MUTUALLY
- * UNTRUSTED, and a `SameSite=Lax` session cookie IS sent on same-site
- * subrequests — so without this, a malicious sibling could make a SCRIPTED
- * (fetch/XHR/form-POST) request to this app's server functions and ride this
- * app's session cookie.
+ * Apps publicados no mesmo domínio da plataforma de origem são "do mesmo site" entre si, mas NÃO CONFIAM uns
+ * nos outros, e um cookie de sessão `SameSite=Lax` É enviado em pedidos do mesmo
+ * site. Sem esta proteção, um app vizinho malicioso poderia fazer um pedido POR
+ * SCRIPT (fetch/XHR/formulário) às funções de servidor deste app e usar o cookie
+ * de sessão daqui.
  *
- * We allow only: same-origin requests (this app's own client), non-browser
- * requests (SSR / server-to-server, which send no `Sec-Fetch-Site`), and
- * top-level GET navigations (how the OAuth callback and normal page loads
- * arrive). Every cross-site / same-site *scripted* request is rejected.
- * Together with `__Host-` cookies and Better Auth's `trustedOrigins`, this
- * closes the sibling-tenant attack surface. Enforced at the `authMiddleware`
- * chokepoint (see `middleware.ts`).
+ * Só aceitamos: pedidos da mesma origem (o próprio app), pedidos que não vêm de
+ * navegador (SSR ou servidor a servidor, que não enviam `Sec-Fetch-Site`) e
+ * navegações GET de página inteira (como chegam o retorno do OAuth e as páginas
+ * normais). Todo pedido *por script* de outro site, ou do mesmo site, é recusado.
+ * Junto com os cookies `__Host-` e as `trustedOrigins` do Better Auth, isso fecha o
+ * ataque entre apps vizinhos. A checagem acontece no ponto único do
+ * `authMiddleware` (ver `middleware.ts`).
+ *
+ * No F-PluvIA, a mesma checagem continua útil: só aceita pedidos
+ * por script vindos do próprio site.
  */
 export class CrossSiteRequestError extends Error {
   readonly status = 403;
@@ -30,17 +35,18 @@ export class CrossSiteRequestError extends Error {
   }
 }
 
-/** Throw `CrossSiteRequestError` for a scripted cross-site/sibling request. */
+/** Lança `CrossSiteRequestError` para um pedido por script vindo de outro site ou de um app vizinho. */
 export function assertSameSiteRequest(): void {
   const request = getRequest();
-  if (!request) return; // no request context (e.g. build) — nothing to guard
+  if (!request) return; // sem contexto de pedido (por exemplo, na compilação): nada a proteger
   const h = request.headers;
   const site = h.get("sec-fetch-site");
-  // Non-browser client (no header), the app's own origin, or a direct
-  // (address-bar/bookmark) load are all fine.
+  // Cliente que não é navegador (sem o cabeçalho), a própria origem do app, ou um
+  // acesso direto (barra de endereço ou favorito): tudo permitido.
   if (!site || site === "same-origin" || site === "none") return;
-  // A top-level GET navigation (e.g. the broker's OAuth callback redirect) is
-  // fine even when it's cross-site; scripted requests never set navigate mode.
+  // Uma navegação GET de página inteira (por exemplo, o redirecionamento de retorno
+  // do OAuth) é permitida mesmo vindo de outro site; pedidos por script nunca usam o
+  // modo "navigate".
   const dest = h.get("sec-fetch-dest");
   const isTopLevelGet =
     h.get("sec-fetch-mode") === "navigate" &&
