@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
 # Prepara a VM da Oracle (Ubuntu 24.04) para o F-PluvIA Metropolitan. Rode uma vez, de dentro da pasta do projeto:
 #   ./deploy/instalar.sh seu-subdominio.duckdns.org
 set -euo pipefail

@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 /**
  * Métricas do ambiente Cronus (versão final do TCC), geradas das tabelas do backup do Cronus de 24/11/2026
  * por um script (gerar_cronus_metricas.py) e conferidas contra o README raiz do repositório oficial.

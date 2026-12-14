@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bell, BrainCircuit, ChartColumn, Cloud, Database, History, House, Map as MapIcon } from "lucide-react";

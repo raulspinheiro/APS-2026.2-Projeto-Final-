@@ -1,3 +1,5 @@
+-- APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 -- Dados de referência do F-PluvIA Metropolitan (US03), gerados por
 -- importacao/gerar_0006_dados_referencia.py a partir dos resultados do TCC.
 -- SOMENTE LEITURA: valores copiados das tabelas do backup; nada é recalculado.

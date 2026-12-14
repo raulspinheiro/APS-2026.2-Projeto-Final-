@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 /**
  * Login local por e-mail e senha (no banco do Better Auth deste app, sem o
  * intermediário de login da plataforma de origem).

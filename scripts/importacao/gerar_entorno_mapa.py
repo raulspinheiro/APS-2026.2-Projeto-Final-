@@ -1,3 +1,5 @@
+# APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 """Gera public/media/rmf_entorno.json: municípios do Ceará vizinhos à RMF (recortados ao quadro do mapa)
 e um ponto de referência de cada município da RMF (centroide; ponto interno quando o centroide cai fora).
 

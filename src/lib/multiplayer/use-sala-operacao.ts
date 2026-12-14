@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 /**
  * Sala de operação do Mapa de Alertas (P2P): operadores, pesquisadores e administradores veem, em tempo real,
  * o que cada colega está olhando (janela, método, horizonte, previsto/observado e município) e podem "Seguir"

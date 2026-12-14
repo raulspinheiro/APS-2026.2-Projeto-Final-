@@ -1,3 +1,5 @@
+# APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 """Georreferencia a imagem de satélite da RMF: ajusta x = a·lon + b, y = c·lat + d
 casando o contorno vermelho da imagem com a fronteira da união dos 19 municípios (malha IBGE)."""
 import json, sys

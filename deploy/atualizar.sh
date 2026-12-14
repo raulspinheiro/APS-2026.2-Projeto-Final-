@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
 # Compila, aplica as migrações e reinicia o F-PluvIA. Rode depois de qualquer mudança no código ou no .env.
 set -euo pipefail
 PASTA="$(cd "$(dirname "$0")/.." && pwd)"

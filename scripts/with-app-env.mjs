@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
 /**
  * Executa um comando com `.grok/app-env.json` mesclado no ambiente dele.
  *

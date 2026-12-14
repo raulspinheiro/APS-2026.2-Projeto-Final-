@@ -1,3 +1,5 @@
+-- APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 -- Domínio do F-PluvIA Metropolitan (TAP v3, Seção 7 — modelo relacional v5).
 --
 -- Tabelas do sistema em português e snake_case (padrão da 0004). As tabelas do

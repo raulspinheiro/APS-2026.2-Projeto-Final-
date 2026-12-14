@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 // @ts-check
 /**
  * A sequência de logout usada por `src/lib/auth/client.ts`, mantida aqui como módulo

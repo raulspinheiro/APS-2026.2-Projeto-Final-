@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 /**
  * Marcador, legível pelo navegador, das sessões criadas pelo "portão" da plataforma de origem
  * (sessões de login automático, sem clique, criadas por `gate-session.server.ts`).

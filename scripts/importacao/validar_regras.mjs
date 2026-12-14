@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 import { PGlite } from "/home/claude/aps/fpluvia_web/node_modules/@electric-sql/pglite/dist/index.js";
 import { readdirSync, readFileSync } from "node:fs";
 const dir = "/home/claude/aps/fpluvia_web/migrations";

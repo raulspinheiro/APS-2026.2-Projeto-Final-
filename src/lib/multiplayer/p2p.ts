@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 /**
  * Salas WebRTC em malha completa: uma RTCPeerConnection para cada par remoto, com a
  * sinalização por /api/rtc (routes/api/rtc.ts) e, depois, os dados indo direto de

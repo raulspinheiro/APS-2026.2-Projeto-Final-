@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 import { useEffect, useMemo, useState } from "react";
 import { Download, ScrollText, Search } from "lucide-react";
 import { listarLogsAlertas, type LogAlerta } from "@/lib/fpluvia-api";

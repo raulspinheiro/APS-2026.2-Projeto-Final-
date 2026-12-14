@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 import { adaptarAutenticacao } from "@/lib/adaptador-autenticacao";
 import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";

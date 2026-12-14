@@ -1,3 +1,5 @@
+-- APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 -- APS 2026.2 · Etapa 4.6: previsões por município das janelas em destaque do teste cego de 2026.
 -- Origem: previsoes_municipio_destaques_interface_web_G4_RTX6000_Blackwell_95GB.csv (Célula 13.5, somente leitura), SHA-256 43bc1fece62a4689927720ab635037dedfcb8d389cbd706ee602702b724a2c6a.
 -- 32 janelas × 6 métodos × 19 municípios × 4 horizontes = 14592 linhas. Horários em UTC.

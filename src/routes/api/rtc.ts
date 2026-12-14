@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 /**
  * Servidor de sinalização da sala de operação (P2P do Mapa de Alertas). Só apresenta os pares: guarda quem está
  * na sala e repassa oferta, resposta e candidatos ICE; a visão de cada um trafega direto entre os navegadores.

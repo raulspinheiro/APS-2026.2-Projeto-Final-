@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 // components/sala-operacao.tsx — proposta: painel da sala de operação no Mapa de Alertas
 import { Users } from "lucide-react";
 import type { MunicipioMapa } from "@/lib/fpluvia-api";

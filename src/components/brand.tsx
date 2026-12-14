@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 import { ROLE_LABEL, initials, type Role } from "@/lib/domain";
 import { cn } from "@/lib/cn";
 

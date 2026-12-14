@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 /**
  * Dialeto do Kysely para o Better Auth usar a instância do PGlite embutida no app.
  * Preguiçoso: só resolve `getClient` na primeira conexão, para as migrações

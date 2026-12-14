@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 /**
  * Pop-up de login da prévia ao vivo da plataforma de origem. Só no servidor (NUNCA importe no
  * navegador).

@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 /**
  * Os provedores de identidade externos que o app oferece no login, pelo
  * intermediário de login da plataforma de origem.

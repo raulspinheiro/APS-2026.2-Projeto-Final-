@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 /**
  * Vocabulário do domínio F-PluvIA (TAP v3): métodos, níveis de alerta, conjuntos de teste e formatação.
  * Compartilhado por cliente e servidor — nada aqui acessa o banco.

@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 // Aplica TODAS as migrações num Postgres em memória (PGlite) e confere o domínio do F-PluvIA da APS 2026.2:
 // dados do TCC, restrições do banco, notificações e registro de auditoria. Roda com `npm test`.
 import { describe, it, before } from "node:test";

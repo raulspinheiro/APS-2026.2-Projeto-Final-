@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 import type { Conjunto } from "@/lib/fpluvia";
 import type { Metrica } from "@/lib/fpluvia-api";
 import { FONTES_CRONUS, METRICAS_CRONUS } from "./cronus-metricas.ts";

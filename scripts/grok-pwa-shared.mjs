@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 /**
  * Fonte única da verdade das tags de head da plataforma (PWA, extensions.js, OG),
  * compartilhada pelo plugin do Vite e pelo middleware do Nitro. ESM puro para que `node --test`

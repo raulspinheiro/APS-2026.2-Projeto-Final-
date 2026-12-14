@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 /**
  * E-mail do administrador, lido de ADMIN_EMAIL no .env do servidor (fica fora do repositório público).
  * No navegador vale "", porque a classificação dos papéis só acontece no servidor (profile-api.ts).

@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 import type { JanelaInfo } from "@/lib/fpluvia-api";
 
 /** Horários das janelas: guardadas em UTC, mostradas no horário de Fortaleza. */

@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 // @ts-check
 /**
  * Controle de migrações compartilhado pelos dois aplicadores — `scripts/migrate.mjs`

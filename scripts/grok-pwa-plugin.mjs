@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 /**
  * Metade de desenvolvimento/preview (Vite) da moldura PWA da plataforma de origem: serve o tutorial
  * ?install=1 e o manifesto por app, e injeta tags de head PWA que faltam nos

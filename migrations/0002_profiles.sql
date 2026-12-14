@@ -1,3 +1,5 @@
+-- APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 -- Perfis e registro do protocolo de emergência do F-PluvIA Metropolitan.
 -- O papel é atribuído no servidor a partir do e-mail verificado da conta.
 

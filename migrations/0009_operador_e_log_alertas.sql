@@ -1,3 +1,5 @@
+-- APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 -- APS 2026.2 · Etapa 4.13
 -- (1) Novo papel "operador" (Operador - Defesa Civil): emite e altera alertas. Só o administrador atribui;
 --     o login nunca o concede automaticamente (classifyEmail só gera comum, pesquisador ou administrador).

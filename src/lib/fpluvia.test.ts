@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { COR_METODO, COR_NIVEL, EXECUCOES, HORIZONTES, METODOS, NIVEIS, classificar, fmt, fonteLegivel } from "./fpluvia.ts";

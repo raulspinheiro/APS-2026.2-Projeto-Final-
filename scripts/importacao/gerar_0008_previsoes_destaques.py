@@ -1,3 +1,5 @@
+# APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 """Gera migrations/0008_previsoes_destaques.sql a partir do CSV de destaques da Célula 13.5.
 
 Uso: python3 -I gerar_0008_previsoes_destaques.py <csv_destaques> <saida.sql>

@@ -1,3 +1,5 @@
+-- APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 -- Esquema do Better Auth (identidade + sessões para "Entrar com o Grok").
 --
 -- Gerado pela CLI do Better Auth para o adaptador Postgres — NÃO EDITE à

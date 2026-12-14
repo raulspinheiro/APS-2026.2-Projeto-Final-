@@ -1,3 +1,5 @@
+-- APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 -- APS 2026.2 · previsões por município do F-PluvIA-VQ (ambiente Cronus) nas mesmas 32 janelas em destaque da 0008.
 -- Origem: previsoes_municipio_destaques_interface_web_F-PluvIA-VQ_G4_RTX6000_Blackwell_95GB_Cronus_VQ.csv
 --   (Célula 13.5-VQ, somente leitura; pasta janelas_242867fd02c3_s42_amostragem2024, F1 de Atenção 2026 = 64,8 %),

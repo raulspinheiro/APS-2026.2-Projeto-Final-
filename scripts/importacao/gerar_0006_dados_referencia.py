@@ -1,3 +1,5 @@
+# APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 """Gera migrations/0006_dados_referencia.sql a partir dos resultados do TCC (somente leitura).
 
 Fontes (backup_vf_1911/02_tabelas e malha do IBGE via geodata-br):

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
 /**
  * Migrador de banco na hora do deploy (node-postgres, `pg`).
  *

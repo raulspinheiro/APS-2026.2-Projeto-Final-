@@ -1,3 +1,5 @@
+-- APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 -- Um perfil por e-mail. Colapsa as duplicatas mais antigas e depois impõe a regra.
 
 delete from emergency_activations

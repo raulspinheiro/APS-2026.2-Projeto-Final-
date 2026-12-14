@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {

@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 export function isGrokEmbedderOrigin(origin: string): boolean {
   try {
     const url = new URL(origin);

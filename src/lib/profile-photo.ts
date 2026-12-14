@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 export const PHOTO_HINT =
   "JPG ou PNG, proporção 1 × 1, entre 10 KB e 5 MB.";
 

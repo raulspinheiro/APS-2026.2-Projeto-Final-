@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 /**
  * Parte do servidor (Nitro) dos recursos de PWA da plataforma de origem, para o app publicado.
  * É registrado sozinho como middleware global do h3 porque o vite.config.ts define

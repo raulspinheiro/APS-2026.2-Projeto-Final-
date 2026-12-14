@@ -1,3 +1,5 @@
+// APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 import { useState } from "react";
 import { LogOut } from "lucide-react";
 import { signOut } from "@/lib/auth/client";

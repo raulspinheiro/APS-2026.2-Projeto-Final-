@@ -1,3 +1,5 @@
+-- APS - IFCE Maracanaú 2026.2 Raul Santiago Pinheiro Profº C. H. Leitão C.
+
 -- Nomes de colunas em português apenas para as tabelas do app.
 -- As tabelas de autenticação (user, session, account, verification) permanecem como o Better Auth exige.
 
